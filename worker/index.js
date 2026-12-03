@@ -57,9 +57,9 @@ export default {
       return Response.redirect(clean.toString(), 301);
     }
 
-    /* 2026-11-28 兩個產品介紹頁合併成 /products/vs-essences，舊網址 301 到對應的頁內錨點，
+    /* 2026-11-28 兩個產品介紹頁合併成 /products/vs-essences，舊網址 301 到合併頁（不帶錨點），
        Google 收錄與外部分享出去的舊連結都不會斷。Netlify 開發站用的是根目錄 _redirects，兩邊要一起改。 */
-    const MOVED = { '/products/v-essence': '/products/vs-essences#v-essence', '/products/s-essence': '/products/vs-essences#s-essence' };
+    const MOVED = { '/products/v-essence': '/products/vs-essences', '/products/s-essence': '/products/vs-essences' };
     const moved = MOVED[url.pathname.toLowerCase().replace(/\/+$/, '')];
     if (moved && (request.method === 'GET' || request.method === 'HEAD')) {
       const to = new URL(moved, url);

@@ -27,8 +27,8 @@ function asset(p) {
 }
 
 /* 產品詳細頁的網址（實體頁由 scripts/build-pages.mjs 於建置時產生） */
-/* 2026-11-28 起產品介紹合併成一頁，各產品是頁內錨點（見 scripts/build-pages.mjs） */
-function productPath(p) { return '/products/vs-essences#' + String(p.id).toLowerCase(); }
+/* 2026-11-28 起產品介紹合併成一頁；2026-12-01 起不帶頁內錨點（見 scripts/build-pages.mjs） */
+function productPath() { return '/products/vs-essences'; }
 
 function injectJSONLD(id, data) {
   var existing = document.getElementById(id);
@@ -1110,10 +1110,31 @@ function initStickyCta() {
   update();
 }
 
+/* ---- 產品介紹頁：商品圖切換（/products/vs-essences 商品簡介） ---- */
+function initVsGallery() {
+  var thumbs = document.querySelectorAll('.vs-thumb');
+  thumbs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var idx = t.dataset.idx;
+      document.querySelectorAll('.vs-gallery-slide').forEach(function (s) {
+        var on = s.dataset.idx === idx;
+        s.classList.toggle('active', on);
+        s.hidden = !on;
+      });
+      thumbs.forEach(function (x) {
+        var on = x === t;
+        x.classList.toggle('active', on);
+        if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+      });
+    });
+  });
+}
+
 /* ---- 初始化 ---- */
 document.addEventListener('DOMContentLoaded', function () {
   initClickTracking();
   initStickyCta();
+  initVsGallery();
   initScrollReveal();
   initHeroScroll();
   initAboutImgPin();

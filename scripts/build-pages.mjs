@@ -4,8 +4,8 @@
 
    讀 content/products.json，所有產品合併輸出成一個實體 HTML（2026-11-28 起）：
      content/products.json  →  products/vs-essences.html  →  /products/vs-essences
-   每款產品是頁內一段，錨點為產品代稱：/products/vs-essences#v-essence。
-   舊網址 /products/v-essence、/products/s-essence 由 worker/index.js 與 _redirects 301 轉到對應錨點。
+   每款產品是頁內一段（2026-12-01 起不設頁內錨點，站內連結一律指向整頁）。
+   舊網址 /products/v-essence、/products/s-essence 由 worker/index.js 301 轉到本頁。
 
    為什麼要在建置時產生，而不是像以前一樣用 product.html?id= 由 JS 渲染：
      1. 每頁有自己的 title / description / canonical / OG，原始 HTML 就帶著，
@@ -39,11 +39,12 @@ const DEFAULT_OG_IMAGE = SITE_URL + '/images/hbanner-homebeauty.webp';
 const PAGE_SLUG = 'vs-essences';
 const PAGE_PATH = '/products/' + PAGE_SLUG;
 const PAGE_URL = SITE_URL + PAGE_PATH;
-const PAGE_NAME = '沛素胜肽精華液';      /* 麵包屑、結構化資料用 */
-const PAGE_HEADING = '沛素宅養顏 V+S 素顏精華'; /* 頁面大標題（H1） */
-/* 產品在頁內的錨點：#v-essence。CMS 的 id 大小寫不拘，一律轉小寫 */
+const PAGE_NAME = 'V+S 胜肽賦活精華';      /* 麵包屑、結構化資料用 */
+const PAGE_HEADING = '沛素宅養顏 V+S 胜肽賦活精華'; /* 頁面大標題（H1） */
+/* 產品代稱（檢查 CMS id 是否重複用）。CMS 的 id 大小寫不拘，一律轉小寫 */
 const slugOf = (p) => String(p.id).toLowerCase();
-const pathOf = (p) => PAGE_PATH + '#' + slugOf(p);
+/* 所有產品都連到同一頁，不帶錨點 */
+const pathOf = () => PAGE_PATH;
 /* 頁內排列：V 在前、S 在後（與「V+S」的說法一致），CMS 新增的其他產品接在後面 */
 const ORDER = ['V-essence', 'S-essence'];
 const ordered = (list) => list.slice().sort((a, b) => {
@@ -80,74 +81,10 @@ function attr(s) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/* 保養功效說明：\n 拆成多個 span 而非直接 <br>，手機版靠 CSS 把 span 疊成一行一個，
-   桌面版維持 inline 原樣接在一起——同一份文字兩種斷行需求（見 main.css .benefit-line） */
-function benefitBodyHTML(s) {
-  return (s || '').split('\n').map((line) => '<span class="benefit-line">' + line + '</span>').join('');
-}
-
 /* 摘要取自賣點＋簡介，過長則截斷，維持在搜尋結果不被切掉的長度 */
 function descOf(p) {
   const d = (p.tagline || '').replace(/<br\s*\/?>/gi, ' ') + (p.intro ? ' ' + p.intro : '');
   return d.length > 120 ? d.slice(0, 117) + '...' : d;
-}
-
-/* ---- 單一產品段落（合併頁裡的一段；不含首圖 banner） ---- */
-function productSectionHTML(p) {
-  /* 產品特色：有功效資料時以功效卡呈現（左側預留縮圖），否則沿用單段文字 */
-  const ZH_NUM = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六' };
-  const benefitsHTML = (p.benefits && p.benefits.length)
-    ? '<h2 class="h3">' + (ZH_NUM[p.benefits.length] || p.benefits.length) + '大保養功效</h2><div class="benefits-row' + (p.benefits.length === 3 ? ' cols-3' : '') + ' mt32">'
-    + p.benefits.map((b) => '<div class="benefit-item">'
-      + '<div class="benefit-thumb"' + (b.img ? ' style="background-image:url(\'' + asset(b.img) + '\');background-size:cover;background-position:center"' : '') + '></div>'
-      + '<div><h3 class="h3" style="font-size: clamp(18px, 2.5vw, 20px);">' + b.title + '</h3>'
-      + '<p class="small mt8">' + benefitBodyHTML(b.body) + '</p></div></div>').join('') + '</div>'
-    : '<h2 class="h3">產品特色</h2><p class="body mt16">' + p.feature + '</p>';
-
-  /* 注意事項：放在產品簡介右欄最下方（2026-11-28 從獨立區塊移進來） */
-  /* 注意事項用一般內文樣式（不加小標題粗體），每條前面 * */
-  const reminderHTML = p.reminder
-    ? '<p class="body mt24">注意事項：</p>'
-    + '<ul class="body vs-reminder">' + p.reminder.split(/\n{2,}/).map((r) => '<li>' + r + '</li>').join('') + '</ul>'
-    : '';
-
-  /* 產品簡介：左圖右文（名稱、賣點、簡介、補充說明與注意事項；關鍵成分、適用族群 2026-11-28 拿掉）。
-     手機上文字在上、圖片在下 */
-  const alt = attr(p.en + ' ' + p.name);
-  const media = '<div class="media product product-hero-media"' + (p.heroImg ? '' : ' data-mono="' + attr(p.code) + '"') + '>'
-    + (p.heroImg ? '<img class="media-img" src="' + asset(p.heroImg) + '" alt="' + alt + '">' : '')
-    + '</div>';
-  const intro = '<section class="sec tight vs-product" id="' + attr(slugOf(p)) + '">'
-    + '<div class="wrap split vs-hero" style="align-items:flex-start">'
-    + media
-    + '<div>'
-    + '<div class="eyebrow vs-label">沛素 ' + p.en + '</div>'
-    + '<h2 class="h2 vs-name mt12">' + p.name + '</h2>'
-    + '<p class="lead mt16">' + p.tagline + '</p>'
-    + '<p class="body">' + p.intro + '</p>'
-    + (p.notes && p.notes.length ? '<ul class="vs-notes mt16">' + p.notes.map((n) => '<li>' + n + '</li>').join('') + '</ul>' : '')
-    + reminderHTML
-    + '</div>'
-    + '</div></section>';
-
-  /* 保養功效：兩款的簡介都放完後才接，上方加產品小標辨識是哪一款 */
-  const benefits = '<section class="sec tight product-feature-sec vs-benefits" style="background:var(--bg)"><div class="wrap">'
-    + '<div class="eyebrow vs-label">沛素 ' + p.en + '</div>'
-    + '<div class="mt12">' + benefitsHTML + '</div>'
-    + '</div></section>';
-
-  return { intro, benefits };
-}
-
-/* ---- 使用方式：兩款共用一段（2026-11-28 合併；CMS 各產品的 usage 欄位目前不再使用） ---- */
-const SHARED_USAGE_TITLE = '每天30秒 早晚淨臉後護理';
-const SHARED_USAGE = ['臉部清潔完畢', '先取適量 V-essence 輕抹全臉，細紋處可加強', '待約20秒吸收後，再取適量 S-essence 輕抹全臉', '早晚都能使用'];
-function usageHTML() {
-  return sectionHeadHTML('使用方式')
-    + '<section class="sec tight" style="background:var(--bg)"><div class="wrap">'
-    + '<p class="body">' + SHARED_USAGE_TITLE + '</p>'
-    + SHARED_USAGE.map((t, i) => '<p class="body ' + (i === 0 ? 'mt16' : 'mt8') + '"><span class="num">' + ('0' + (i + 1)).slice(-2) + '</span>　' + t + '</p>').join('')
-    + '</div></section>';
 }
 
 /* ---- 產品資訊：各產品並排（手機上下排），認證只寫一次 ---- */
@@ -171,7 +108,7 @@ function productInfoHTML(products) {
       + '</div>';
   };
   const certs = [...new Set(products.flatMap((p) => p.certifications || []))];
-  return sectionHeadHTML('商品資訊')
+  return sectionHeadHTML('產品說明')
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="grid g2 vs-info">' + products.map(col).join('') + '</div>'
     + (certs.length ? '<p class="small mt32">' + certs.join(' ｜ ') + '</p>' : '')
@@ -183,7 +120,7 @@ function productInfoHTML(products) {
 const REVIEW_ARROW = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function reviewsHTML() {
   return '<div id="reviews" hidden>'
-    + sectionHeadHTML('使用心得')
+    + sectionHeadHTML('使用回饋', true)
     + '<section class="sec tight"><div class="wrap">'
     + '<p class="reviews-summary center" id="reviews-summary"></p>'
     + '<div class="reviews-carousel mt24">'
@@ -196,51 +133,217 @@ function reviewsHTML() {
     + '</div></section></div>';
 }
 
-/* ---- 常見問答：建置時把 content/faq.json 全部寫進來（與 /faq 頁同一份內容；FAQPage 結構化資料只放在 /faq，避免重複） ---- */
-function faqHTML() {
-  const faq = JSON.parse(readFileSync(join(ROOT, 'content/faq.json'), 'utf8')).faq || [];
-  if (!faq.length) return '';
-  const para = (a) => String(a || '').split(/\n{2,}/).map((t) => '<p class="body mt16">' + t.split('\n').join('<br>') + '</p>').join('');
-  return sectionHeadHTML('常見問答')
-    + '<section class="sec tight"><div class="wrap"><div class="faq-plain vs-faq">'
-    + faq.map((it) => '<div class="faq-entry"><h3 class="h3">' + it.q + '</h3>' + para(it.a) + '</div>').join('')
-    + '</div></div></section>';
+/* ============================================================
+   2026-12-03 改版：頁面文案依「沛素宅養顏 V+S 胜肽賦活精華」新版文案，
+   段落順序：商品簡介 → 產品特色摘要 → 商品介紹 → 使用方式 → 適用膚質 → 常見問答
+             → 使用回饋 → 產品說明 → 購買方式
+   文案寫死在這裡（非 CMS 欄位）；產品說明的品名／容量／成分仍讀 content/products.json。
+   ============================================================ */
+
+/* ---- 圖片：填入路徑（例如 '/images/vs-gallery-1.webp'）就會顯示圖片，留空字串則顯示預留框 ----
+   ratio 是預留框比例（寬/高），換上圖片後圖片以 cover 填滿同一比例 */
+const IMG = {
+  gallery: [                     /* 商品圖模組：第一張為 1:1 主圖，其餘為縮圖 */
+    { src: '', alt: 'V+S 胜肽賦活精華 主圖' },
+    { src: '', alt: 'V+S 胜肽賦活精華 圖 2' },
+    { src: '', alt: 'V+S 胜肽賦活精華 圖 3' },
+    { src: '', alt: 'V+S 胜肽賦活精華 圖 4' },
+    { src: '', alt: 'V+S 胜肽賦活精華 圖 5' }
+  ],
+  steps: '',                     /* 宅養顏三步驟（放在三步驟標題上方），16:9 */
+  brand: '',                     /* 把保養做簡單（品牌理念），16:9 */
+  usage: '',                     /* 使用方式示意（放在步驟下方），7:3 */
+};
+
+/* 圖片或預留框。label 只在預留框上顯示，提醒這格要放什麼圖 */
+function imgSlot(src, label, ratio, cls) {
+  const style = ' style="aspect-ratio:' + ratio + '"';
+  if (src) {
+    return '<div class="vs-img' + (cls ? ' ' + cls : '') + '"' + style + '>'
+      + '<img src="' + attr(asset(src)) + '" alt="' + attr(label) + '" loading="lazy"></div>';
+  }
+  return '<div class="vs-img vs-ph' + (cls ? ' ' + cls : '') + '"' + style + ' role="img" aria-label="' + attr(label) + '（圖片準備中）">'
+    + '<span class="vs-ph-t">' + label + '<br><small>圖片預留 ' + ratio.replace(' / ', ':') + '</small></span></div>';
 }
 
-/* ---- 購買方式：文字說明，「官方 LINE 客服」與「經銷 LINE」做成文字連結（不放按鈕）。
-   官方 LINE 連結沿用 P02 辨識碼（準備購買），GA4 line_click 的 link_location 為 product_purchase ---- */
-function purchaseHTML() {
-  const lineLink = '<a class="tlink" href="' + attr(lineCtaURL('P02', '我想購買沛素精華')) + '" target="_blank" rel="noopener" data-cta="P02" data-cta-loc="product_purchase">官方 LINE 客服</a>';
-  return sectionHeadHTML('購買方式')
-    + '<section class="sec tight"><div class="wrap">'
-    + '<p class="body"><span class="num">方式一</span>　透過' + lineLink + '洽詢購買，提供信用卡付款、匯款及貨到付款。提供免運費宅配與超商取貨。</p>'
-    + '<p class="body mt16"><span class="num">方式二</span>　透過官網公告之<a class="tlink" href="/contact">經銷 LINE</a>，聯繫經銷購買。</p>'
+/* ---- 組合方案：價格與內容寫死在這裡。產品清單頁 products.html #bundles 另有一份，改價格時兩處一起改。
+   購買按鈕統一用 P02（不分組合），GA4 line_click 的 link_location 為 product_hero ---- */
+const V_ITEM = '沛素V 精萃蜂胜肽PLUS精華 35ml';
+const S_ITEM = '沛素S 外泌體多胜肽養護精華 35ml';
+const SETS = [
+  { code: 'VS02', name: 'V+S 胜肽賦活精華', price: '6,800', items: [V_ITEM, S_ITEM] },
+  { code: 'VV02', name: 'VV 蜂胜肽賦活精華', price: '7,888', items: [V_ITEM, V_ITEM] },
+  { code: 'SS02', name: 'SS 外泌體賦活精華', price: '5,568', items: [S_ITEM, S_ITEM] }
+];
+
+/* ---- 商品簡介：左側商品圖模組（1:1 主圖＋縮圖），右側組合方案選擇＋LINE 購買。
+   切換主圖由 js/main.js initVsGallery() 處理 ---- */
+function overviewHTML() {
+  const g = IMG.gallery;
+  const main = '<div class="vs-gallery-main">'
+    + g.map((im, i) => '<div class="vs-gallery-slide' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '"' + (i === 0 ? '' : ' hidden') + '>'
+      + imgSlot(im.src, i === 0 ? '主圖' : '圖 ' + (i + 1), '1 / 1') + '</div>').join('')
+    + '</div>';
+  const thumbs = '<div class="vs-gallery-thumbs" role="tablist" aria-label="商品圖">'
+    + g.map((im, i) => '<button type="button" class="vs-thumb' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '" aria-label="' + attr(im.alt) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>'
+      + (im.src ? '<img src="' + attr(asset(im.src)) + '" alt="" loading="lazy">' : '<span>' + (i + 1) + '</span>')
+      + '</button>').join('')
+    + '</div>';
+
+  /* 組合方案：純文字排版（2026-12-04 拿掉選擇功能） */
+  const sets = '<div class="vs-ov-block">'
+    + '<p class="vs-ov-sub">組合方案</p>'
+    + '<ul class="vs-sets">'
+    + SETS.map((s) => '<li class="vs-set">'
+      + '<div class="vs-set-head"><span class="vs-set-name">' + s.name + '</span>'
+      + '<span class="vs-set-price"><span class="vs-set-cur">NT$</span>' + s.price + '<small>/組</small></span></div>'
+      + '<ul class="vs-set-items">' + s.items.map((it) => '<li>' + it + '</li>').join('') + '</ul>'
+      + '</li>').join('')
+    + '</ul></div>';
+
+  /* 產品重點（2026-12-04 改版文案；三步驟移到「商品介紹」） */
+  /* 每項一行：成分名（略粗）緊接說明 */
+  const ingredients = '<div class="vs-ov-block">'
+    + '<p class="vs-ov-sub">V+S 沛素宅養顏三步驟，修護、保護、養護 一次到位</p>'
+    + '<ul class="vs-ov-ingr">'
+    + INGREDIENTS.map((x) => '<li><span class="vs-ingr-name">' + x[0] + '</span>' + x[1] + '</li>').join('')
+    + '</ul></div>';
+
+  return '<section class="sec tight vs-overview"><div class="wrap vs-ov-grid">'
+    + '<div class="vs-gallery">' + main + thumbs + '</div>'
+    + '<div class="vs-ov-info">'
+    + '<h1 class="h2 vs-name">' + PAGE_HEADING + '</h1>'
+    + ingredients
+    + sets
+    + '<div class="vs-ov-block" id="product-hero-cta">'
+    + lineCtaHTML('P02', 'LINE 洽詢購買', '我想購買沛素精華', 'solid vs-buy', 'product_hero')
+    + '<p class="vs-buy-note">沛素不使用任何電商通路，請透過官方 LINE 客服購買。</p>'
+    + '</div>'
+    + '</div>'
     + '</div></section>';
 }
 
-/* ---- 段落標題：上方留白、標題下一條細分隔線（商品摘要／商品描述／使用方式／商品資訊） ---- */
-function sectionHeadHTML(title) {
-  return '<div class="wrap vs-sechead"><h2 class="vs-sechead-t">' + title + '</h2></div>';
+/* ---- 三步驟（商品介紹）與產品重點（商品簡介右欄） ---- */
+const STEPS = [
+  { t: '修護', d: '修護調理，恢復肌膚健康狀態' },
+  { t: '保護', d: '保護肌膚遠離刺激與損害' },
+  { t: '養護', d: '持續養護肌膚健康基礎，維持細緻、透亮膚質' }
+];
+const INGREDIENTS = [
+  ['沛素Ｖ精華｜蜂胜肽＋蛇毒三胜肽', '澎潤緊緻，淡化肌膚動態紋'],
+  ['沛素Ｓ精華｜外泌體', '修護肌膚，柔嫩、彈潤膚質（使用訊聯人體外泌體）'],
+  ['菸鹼醯胺', '強化肌膚屏障，改善粗大毛孔、膚色不均'],
+  ['三種肌膚屏障保護成分', '對抗乾燥、氧化、紫外線等日常傷害'],
+  ['醫療級修復成分', '醣基海藻糖、β-葡聚醣']
+];
+
+/* ---- 商品介紹：國際級專家科研＋品牌理念 ---- */
+/* 功效項目：粗體標題＋一行說明（說明取自成分說明文案） */
+const CARE_POINTS = [
+  ['淡化紋路', '類蛇毒三胜肽仿蛇毒作用機轉，淡化肌膚動態紋；菸鹼醯胺撫平細紋'],
+  ['緊緻毛孔', '菸鹼醯胺強化肌膚屏障，改善粗大毛孔'],
+  ['彈潤肌膚', '精萃蜂胜肽澎潤緊緻肌膚，玻尿酸增加皮膚彈性和緊緻度'],
+  ['改善暗沉', '精萃蜂胜肽均勻膚色，菸鹼醯胺改善膚色不均'],
+  ['深層保濕', '醣基海藻糖長效保濕肌膚屏障，包護蛋白質分子，對抗乾燥、高溫傷害'],
+  ['強化肌膚屏障，抗氧化、紫外線傷害', '微小分子肌膚保護成分對抗乾燥、氧化、紫外線；β-葡聚醣降低紫外線對皮膚的氧化傷害'],
+  ['質地輕盈水潤，保濕不粘膩', '微小分子成分，質地親膚、容易吸收，保濕不黏膩']
+];
+function introHTML() {
+  return sectionHeadHTML('商品介紹')
+    + '<section class="sec tight"><div class="wrap">'
+    + '<div class="vs-research">'
+    + '<h3 class="h3 vs-lead-t">國際級專家科研<br>專為修護肌膚日常受損</h3>'
+    + '<div class="vs-claims mt16">'
+    + '<p>精萃胜肽微小粒子，深入底層修護力</p>'
+    + '<p>科研配方 高濃度活性分子，喚醒自我修護</p>'
+    + '<p>同步修護肌膚 內在、外在老化因子</p>'
+    + '</div>'
+    + '<ul class="vs-checks mt24">' + CARE_POINTS.map((x) => '<li><strong class="vs-check-t">' + x[0] + '</strong><span class="vs-check-d">' + x[1] + '</span></li>').join('') + '</ul>'
+    + '</div>'
+    /* 三步驟：上方一張 16:9 圖 */
+    + '<div class="vs-steps-block mt56">'
+    + imgSlot(IMG.steps, '宅養顏', '16 / 9')
+    + '<h3 class="h3 vs-lead-t mt32">V+S 沛素宅養顏三步驟</h3>'
+    + '<ol class="vs-steps-list mt16">'
+    + STEPS.map((x, i) => '<li><span class="vs-ov-step-n">第' + '一二三'[i] + '步</span>' + x.d + '</li>').join('')
+    + '</ol></div>'
+    + '<div class="vs-brand mt56">'
+    + imgSlot(IMG.brand, '品牌理念', '16 / 9')
+    + '<div class="vs-brand-txt mt32">'
+    + '<h3 class="h3 vs-lead-t">把保養做簡單，讓素顏更自在。</h3>'
+    + '<p class="lead mt12">每天30秒、悄悄變美的保養。</p>'
+    + '<p class="body mt24">從配方開始，每一項成分為什麼加入，成分之間如何互相輔助搭配，如何讓質地更親膚、成分更容易吸收，以及怎麼用才容易融入日常，都是我們在設計時會問的問題。</p>'
+    + '<p class="body mt16">我們相信，美有很多種定義，<br>最經得起考驗的美，來自健康的肌膚本質。</p>'
+    + '<p class="body mt16">保養，是每天留一點時間，好好照顧自己。</p>'
+    + '</div>'
+    + '</div>'
+    + '</div></section>';
 }
 
-/* ---- 合併頁內文：頁首（麵包屑、H1）＋商品摘要＋商品描述＋使用方式＋商品資訊＋使用心得＋常見問答＋購買方式＋回產品頁 ---- */
+/* ---- 使用方式 ---- */
+function usageHTML() {
+  return sectionHeadHTML('使用方式')
+    + '<section class="sec tight"><div class="wrap vs-usage">'
+    + '<h3 class="h3 vs-lead-t">早晚，<br>先 V 後 S</h3>'
+    + '<div class="vs-usage-step mt32"><span class="vs-step-circle" aria-label="Step 1"><small>STEP</small>1</span><p class="body">使用2滴沛素 V 精華，均勻塗抹於臉部。可於肌膚細紋處加強。</p></div>'
+    + '<div class="vs-usage-step mt20"><span class="vs-step-circle" aria-label="Step 2"><small>STEP</small>2</span><p class="body">使用1～2滴沛素 S 精華，均勻塗抹於臉部。</p></div>'
+    + '<p class="body mt32 vs-tip">若希望增加保濕度，在 Step 2 之後再使用一次沛素 V 加強滋潤。</p>'
+    + '<div class="mt40">' + imgSlot(IMG.usage, '使用方式', '7 / 3') + '</div>'
+    + '</div></section>';
+}
+
+/* ---- 適用膚質 ---- */
+function skinHTML() {
+  return sectionHeadHTML('適用膚質')
+    + '<section class="sec tight"><div class="wrap vs-skin">'
+    + '<ul class="vs-skin-list body">' + ['混合肌', '乾肌', '敏弱肌', '熟齡肌'].map((t) => '<li>' + t + '</li>').join('') + '</ul>'
+    + '<ul class="vs-notes mt24"><li>不含酒精、香精</li><li>不含A酸、A醇</li></ul>'
+    + '</div></section>';
+}
+
+/* ---- 常見問答：本頁專屬三題（完整問答在 /faq） ---- */
+const PAGE_FAQ = [
+  { q: '蜂胜肽、類蛇毒三胜肽 會造成過敏嗎？', a: '沛素精華液所使用的所有成分皆為安全且低敏的產品，包含蜂胜肽、類蛇毒三胜肽，一般膚質皆可使用。若對蜂產品有過敏史，建議先進行局部測試，確認無不適後再正常使用。' },
+  { q: '醫美後保養可以使用嗎？', a: '一般美容課程或醫美後肌膚恢復穩定、無開放性傷口時可以使用；若接受醫美療程，建議依醫師指示使用保養品。' },
+  { q: '孕婦、哺乳期可以使用嗎？', a: '本產品為肌膚保養品。孕婦、哺乳期間若有疑慮或特殊體質，建議先諮詢醫師後再使用。\n沛素-V 建議 12 歲以上使用。' }
+];
+function faqHTML() {
+  return sectionHeadHTML('常見問答', true)
+    + '<section class="sec tight"><div class="wrap"><div class="faq-plain vs-faq">'
+    + PAGE_FAQ.map((it) => '<div class="faq-entry"><h3 class="h3">' + it.q + '</h3>'
+      + '<p class="body mt16">' + it.a.split('\n').join('<br>') + '</p></div>').join('')
+    + '</div>'
+    + '<p class="body mt32"><a class="tlink" href="/faq">看更多常見問答</a></p>'
+    + '</div></section>';
+}
+
+/* ---- 購買方式 ---- */
+function purchaseHTML() {
+  return sectionHeadHTML('購買方式')
+    + '<section class="sec tight"><div class="wrap">'
+    + '<p class="body">近來網路購物詐騙猖獗，沛素不使用任何電商通路，請洽官方 LINE 客服購買。</p>'
+    + '<div class="mt24">' + lineCtaHTML('P02', '官方 LINE 客服購買', '我想購買沛素精華', 'solid', 'product_purchase') + '</div>'
+    + '</div></section>';
+}
+
+/* ---- 段落標題：上方留白、標題下一條細分隔線 ---- */
+/* big = true：用小標題字級（常見問答、使用回饋），其餘段落為灰色小字 */
+function sectionHeadHTML(title, big) {
+  return '<div class="wrap vs-sechead"><h2 class="vs-sechead-t' + (big ? ' big' : '') + '">' + title + '</h2></div>';
+}
+
+/* ---- 合併頁內文 ---- */
 function detailHTML(products) {
   return '<section class="sec tight vs-intro"><div class="wrap">'
     + '<div class="crumb"><a href="/">首頁</a> / <a href="/products">產品</a> / ' + PAGE_NAME + '</div>'
-    + '<div class="center mt32">'
-    + '<div class="eyebrow">Products</div>'
-    + '<h1 class="h2 mt16">' + PAGE_HEADING + '</h1>'
-    + '<p class="body mt16">每天30秒，在家悄悄變美。兩款精華可單獨使用，也可以早晚搭配。</p>'
-    + '</div></div></section>'
-    /* 順序：商品摘要（V 簡介 → S 簡介）→ 商品描述（V 功效 → S 功效）→ 使用方式 → 商品資訊 */
-    + sectionHeadHTML('商品摘要')
-    + products.map((p) => productSectionHTML(p).intro).join('')
-    + sectionHeadHTML('商品描述')
-    + products.map((p) => productSectionHTML(p).benefits).join('')
+    + '</div></section>'
+    + overviewHTML()
+    + introHTML()
     + usageHTML()
-    + productInfoHTML(products)
-    + reviewsHTML()
+    + skinHTML()
     + faqHTML()
+    + reviewsHTML()
+    + productInfoHTML(products)
     + purchaseHTML()
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
@@ -248,12 +351,13 @@ function detailHTML(products) {
     + '</div></div></section>';
 }
 
+
 /* ---- 整頁 ---- */
 function pageHTML(products) {
-  const title = '胜肽精華液 V-essence・S-essence｜淡化細紋・細緻毛孔｜沛素 per-sulii';
+  const title = '沛素宅養顏 V+S 胜肽賦活精華｜精萃蜂胜肽・外泌體｜沛素 per-sulii';
   const url = PAGE_URL;
   const ogImage = DEFAULT_OG_IMAGE;
-  const desc = '沛素 V-essence 精萃蜂胜肽PLUS精華淡化細紋、緊緻彈潤；S-essence 外泌體多胜肽養護精華細緻毛孔、穩定膚況。完成 TFDA 化粧品產品登錄，GMP 品質製程。';
+  const desc = '沛素宅養顏 V+S 胜肽賦活精華：修護、保護、養護三步驟。精萃蜂胜肽、類蛇毒三胜肽、訊聯外泌體與菸鹼醯胺，淡化紋路、緊緻毛孔、彈潤保濕。不含酒精、香精。';
 
   /* 每款產品一筆 Product。Google 的 Product 複合式結果必須有 offers／review／aggregateRating 其一，
      這裡用 CMS 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */
@@ -415,7 +519,7 @@ function lastmodOf(files) {
 function sitemapXML(products) {
   /* /products 原本掛一支綜合介紹影片，2026-11-28 從頁面拿掉，sitemap 也不再宣告 */
   const entries = STATIC_PAGES.concat(
-    [{ path: PAGE_PATH, files: ['products/' + PAGE_SLUG + '.html', 'content/products.json', 'content/faq.json'] }]
+    [{ path: PAGE_PATH, files: ['products/' + PAGE_SLUG + '.html', 'content/products.json'] }]
   );
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
     + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -447,7 +551,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 const pageProducts = ordered(products);
 writeFileSync(join(OUT_DIR, PAGE_SLUG + '.html'), pageHTML(pageProducts));
-console.log('  ✓ products/' + PAGE_SLUG + '.html  →  ' + PAGE_PATH + '（' + pageProducts.map((p) => '#' + slugOf(p)).join('、') + '）');
+console.log('  ✓ products/' + PAGE_SLUG + '.html  →  ' + PAGE_PATH + '（' + pageProducts.map((p) => p.en).join('、') + '）');
 
 /* 拆頁時代的 v-essence.html／s-essence.html 與 CMS 刪掉的產品頁，殘留會繼續被 Google 收錄，一併清掉
    （舊網址的 301 轉址在 worker/index.js 與 _redirects） */

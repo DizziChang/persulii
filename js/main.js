@@ -1054,6 +1054,15 @@ function initClickTracking() {
     if (typeof gtag !== 'function') return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
+    /* LINE 購買 CTA：沿用 line_click（已是重要事件），link_location 標位置，cta_id 標按鈕辨識碼 */
+    if (a.dataset.cta) {
+      gtag('event', 'line_click', {
+        link_location: a.dataset.ctaLoc || 'content',
+        cta_id: a.dataset.cta,
+        link_url: a.href
+      });
+      return;
+    }
     var card = a.closest('.channel-card');
     if (card) {
       gtag('event', 'channel_click', {

@@ -2546,3 +2546,23 @@ a.qr-box:hover {
 .reviews-more {
   color: var(--link);
 }
+
+/* ============================================================
+   LINE 購買 CTA：所有 LINE 按鈕一律綠底白字，hover 變深綠
+   綠色用 LINE 官方品牌色，讓客人一眼認出會打開 LINE
+   （solid／ghost 兩個 class 保留給 HTML 標示用途，外觀相同）
+   ============================================================ */
+.btn.line-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-color: #06C755;
+  letter-spacing: .04em;
+}
+.btn.line-cta .line-ico { width: 1.25em; height: 1.25em; flex: none; }
+.btn.line-cta,
+.btn.line-cta.solid,
+.btn.line-cta.ghost { background: #06C755; border-color: #06C755; color: #fff; }
+.btn.line-cta:hover,
+.btn.line-cta:focus-visible { background: #05a548; border-color: #05a548; color: #fff; }

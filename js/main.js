@@ -27,7 +27,8 @@ function asset(p) {
 }
 
 /* 產品詳細頁的網址（實體頁由 scripts/build-pages.mjs 於建置時產生） */
-function productPath(p) { return '/products/' + String(p.id).toLowerCase(); }
+/* 2026-11-28 起產品介紹合併成一頁；2026-12-01 起不帶頁內錨點（見 scripts/build-pages.mjs） */
+function productPath() { return '/products/vs-essences'; }
 
 function injectJSONLD(id, data) {
   var existing = document.getElementById(id);
@@ -1081,9 +1082,59 @@ function initClickTracking() {
   });
 }
 
+/* ---- 產品頁置底購買列 ----
+   首屏的購買按鈕還看得到時不顯示（避免同一顆按鈕出現兩次）；
+   捲過首屏按鈕後滑上來；捲到 footer 時收起，不擋頁尾資訊。 */
+function initStickyCta() {
+  /* 用捲動事件＋rAF 而非 IntersectionObserver：一口氣跳回頂端（iPhone 點狀態列）時
+     按鈕從「在上方」直接變「在下方」、中間沒有交會，IO 不會觸發，列會卡在畫面上 */
+  var bar = document.getElementById('line-cta-sticky');
+  var hero = document.getElementById('product-hero-cta');
+  if (!bar || !hero) return;
+  var shown = null, ticking = false;
+  function update() {
+    ticking = false;
+    var footer = document.querySelector('footer.ftr'); /* 由 components.js 稍後注入 */
+    var show = hero.getBoundingClientRect().bottom < 0
+      && !(footer && footer.getBoundingClientRect().top < window.innerHeight);
+    if (show === shown) return;
+    shown = show;
+    bar.classList.toggle('show', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    /* 藏起來時不能被 Tab 鍵選到 */
+    bar.querySelectorAll('a').forEach(function (a) { a.tabIndex = show ? 0 : -1; });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+}
+
+/* ---- 產品介紹頁：商品圖切換（/products/vs-essences 商品簡介） ---- */
+function initVsGallery() {
+  var thumbs = document.querySelectorAll('.vs-thumb');
+  thumbs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var idx = t.dataset.idx;
+      document.querySelectorAll('.vs-gallery-slide').forEach(function (s) {
+        var on = s.dataset.idx === idx;
+        s.classList.toggle('active', on);
+        s.hidden = !on;
+      });
+      thumbs.forEach(function (x) {
+        var on = x === t;
+        x.classList.toggle('active', on);
+        if (on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+      });
+    });
+  });
+}
+
 /* ---- 初始化 ---- */
 document.addEventListener('DOMContentLoaded', function () {
   initClickTracking();
+  initStickyCta();
+  initVsGallery();
   initScrollReveal();
   initHeroScroll();
   initAboutImgPin();
@@ -1107,6 +1158,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (page === 'home') {
     getJSON('/content/home.json').then(renderHome).catch(console.error);
     getJSON('/content/home-hero.json').then(initHeroCarousel).catch(console.error);
+  }
+  /* Google 評論輪播：首頁與產品介紹頁（/products/vs-essences 的「使用心得」）共用 */
+  if (document.getElementById('reviews')) {
     getJSON('/content/reviews.json').then(renderReviews).catch(console.error);
   }
   if (page === 'about') getJSON('/content/about-sections.json').then(renderAbout).catch(console.error);

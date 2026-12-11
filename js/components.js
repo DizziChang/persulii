@@ -66,11 +66,10 @@
       <div class="ftr-logo">
         <img class="logo" src="${IMG_LOGO_GREY}" alt="per-sulii 沛素" style="margin:0 auto">
       </div>
-      <div class="ftr-flex-cert">
-        <p class="ftr-cert-sub">${f.tagline}</p>
-        <span class="ftr-cert-chip">${f.cert_chip}</span>
-      </div>
       <div class="ftr-grid-item">
+          <div class="ftr-info-head">
+            <p class="ftr-cert-sub">${f.tagline}</p>
+          </div>
           <ul class="info">
             <li>${f.company} ｜ 統一編號${f.tax_id}</li>
             <li>公司地址 ｜ ${f.address}</li>
@@ -93,6 +92,7 @@
     </div>
     <div class="ftr-bottom wrap">
     <span>${f.copyright}</span>
+    <a href="/returns" class="ftr-tag">退貨政策</a>
     </div>
   </div>
 </footer>`;

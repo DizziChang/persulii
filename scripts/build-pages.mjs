@@ -504,7 +504,8 @@ const STATIC_PAGES = [
   { path: '/about', files: ['about.html', 'content/about-sections.json'] },
   { path: '/products', files: ['products.html', 'content/products.json'] },
   { path: '/faq', files: ['faq.html', 'content/faq.json'] },
-  { path: '/contact', files: ['contact.html', 'content/contact-channels.json', 'content/settings-contact.json'] }
+  { path: '/contact', files: ['contact.html', 'content/contact-channels.json', 'content/settings-contact.json'] },
+  { path: '/returns', files: ['returns.html'] }
 ];
 
 /* lastmod 取相關檔案最後一次 commit 的日期（Google 只在日期可信時才採用，

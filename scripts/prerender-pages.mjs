@@ -117,9 +117,7 @@ edit('index.html', (h) => {
   return fill(h, 'home-ld', ldScript('ld-org', { '@context': 'https://schema.org', '@graph': [org, website] }), 'index.html');
 });
 
-/* 產品總覽：卡片 */
-edit('products.html', (h) => fill(h, 'product-list',
-  products.map((p) => cardHTML(p, p.img, HOME_CTA[p.id])).join(''), 'products.html'));
+/* 產品總覽（products.html）：改成手寫的商品卡片，不再預渲染產品清單 */
 
 /* 關於 */
 const about = json('about-sections.json');

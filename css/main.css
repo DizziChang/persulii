@@ -1315,8 +1315,56 @@ h3.in-view {
 
 .ftr-grid {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
+  /* 左 30% 放 logo，右 70% 放品牌標語與公司資訊；兩欄垂直置中對齊 */
+  grid-template-columns: 3fr 7fr;
+  align-items: center;
   gap: 36px
+}
+
+.ftr-logo {
+  justify-self: start
+}
+
+/* 標語＋per-sulii TAIWAN 標籤排成一行，放在公司資訊上方 */
+.ftr-info-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px
+}
+
+.ftr-info-head .ftr-cert-sub {
+  margin: 0;
+  text-align: left
+}
+
+/* 公司資訊排兩欄，善用右側較寬的空間 */
+.ftr-grid-item .info {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  column-gap: 48px
+}
+
+.ftr-grid-item .info li:not(.ftr-social) {
+  line-height: 1.9
+}
+
+.ftr-grid-item .info li.ftr-social {
+  grid-column: 1 / -1
+}
+
+/* 頁尾最下方的退貨政策：純文字連結，跟版權文字同大小 */
+.ftr .ftr-bottom a.ftr-tag {
+  display: inline;
+  font-size: 12px;
+  line-height: inherit;
+  color: #83867f
+}
+
+.ftr .ftr-bottom a.ftr-tag:hover {
+  color: #fff
 }
 
 .ftr-flex-item {
@@ -1585,6 +1633,7 @@ h3.in-view {
 
 /* ---- responsive ---- */
 @media (max-width:768px) {
+
   /* 產品頁（V/S）介紹影片手機版改直式 9:16 */
   .benefit-video .video-frame {
     aspect-ratio: 9 / 16;
@@ -1877,9 +1926,20 @@ h3.in-view {
   .ftr-grid-item {
     width: fit-content;
     margin: auto;
+    justify-self: center;
   }
+
+  .ftr-info-head {
+    justify-content: center
+  }
+
+  .ftr-grid-item .info {
+    grid-template-columns: 1fr
+  }
+
   .ftr-logo {
     text-align: center;
+    justify-self: center;
   }
 
   .ftr-flex-item {
@@ -1907,9 +1967,10 @@ h3.in-view {
   .benefit-item p br {
     display: none;
   }
-   .benefit-item p {
-     max-width: 77%;
-     margin: auto;
+
+  .benefit-item p {
+    max-width: 77%;
+    margin: auto;
   }
 }
 
@@ -2358,6 +2419,7 @@ a.qr-box:hover {
 .inci-text {
   max-width: 800px;
 }
+
 /* ============ Google 評論 ============ */
 .reviews-summary {
   margin: 12px 0 0;
@@ -2419,11 +2481,18 @@ a.qr-box:hover {
   box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
 }
 
-.rc-prev { left: max(8px, calc(50% - var(--card) / 2 - 56px)); }
-.rc-next { right: max(8px, calc(50% - var(--card) / 2 - 56px)); }
+.rc-prev {
+  left: max(8px, calc(50% - var(--card) / 2 - 56px));
+}
+
+.rc-next {
+  right: max(8px, calc(50% - var(--card) / 2 - 56px));
+}
 
 @media (max-width: 720px) {
-  .rc-btn { display: none; }
+  .rc-btn {
+    display: none;
+  }
 }
 
 .rc-dots {
@@ -2462,9 +2531,7 @@ a.qr-box:hover {
   flex-direction: column;
   gap: 12px;
   /* 依與中間那張的距離左右錯開並逐級縮小、微幅轉向，兩側卡片被中間壓住 */
-  transform: translateX(calc(-50% + var(--off, 0) * var(--shift)))
-             rotateY(calc(var(--off, 0) * -8deg))
-             scale(calc(1 - var(--abs, 0) * .1));
+  transform: translateX(calc(-50% + var(--off, 0) * var(--shift))) rotateY(calc(var(--off, 0) * -8deg)) scale(calc(1 - var(--abs, 0) * .1));
   transition: transform .5s cubic-bezier(.25, .8, .25, 1), opacity .4s ease, box-shadow .4s ease;
   cursor: pointer;
 }
@@ -2496,7 +2563,9 @@ a.qr-box:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .review { transition: none; }
+  .review {
+    transition: none;
+  }
 }
 
 .review-head {
@@ -2560,12 +2629,27 @@ a.qr-box:hover {
   border-color: #06C755;
   letter-spacing: .04em;
 }
-.btn.line-cta .line-ico { width: 1.25em; height: 1.25em; flex: none; }
+
+.btn.line-cta .line-ico {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
 .btn.line-cta,
 .btn.line-cta.solid,
-.btn.line-cta.ghost { background: #06C755; border-color: #06C755; color: #fff; }
+.btn.line-cta.ghost {
+  background: #06C755;
+  border-color: #06C755;
+  color: #fff;
+}
+
 .btn.line-cta:hover,
-.btn.line-cta:focus-visible { background: #05a548; border-color: #05a548; color: #fff; }
+.btn.line-cta:focus-visible {
+  background: #05a548;
+  border-color: #05a548;
+  color: #fff;
+}
 
 /* home: 購買資訊 */
 .buy-card {
@@ -2573,8 +2657,6 @@ a.qr-box:hover {
   margin-left: auto;
   margin-right: auto;
   padding: 40px 32px;
-  border-top: 1px solid var(--mid);
-  border-bottom: 1px solid var(--mid);
   text-align: center;
 }
 
@@ -2608,19 +2690,32 @@ a.qr-box:hover {
   margin-left: 0;
 }
 
-.buy-items li + li {
+.buy-items li+li {
   margin-top: 4px;
 }
 
 /* 首屏：主按鈕＋次要的經銷夥伴連結 */
-.line-cta-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
-.line-cta-hero .btn.line-cta { padding: 12px 32px; }
-.line-cta-band .body { color: var(--ink-soft); }
+.line-cta-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.line-cta-hero .btn.line-cta {
+  padding: 12px 32px;
+}
+
+.line-cta-band .body {
+  color: var(--ink-soft);
+}
 
 /* 置底購買列：預設藏在畫面外，捲過首屏按鈕後滑上來 */
 .line-cta-sticky {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 90;
   background: rgba(255, 255, 255, .96);
   backdrop-filter: blur(8px);
@@ -2630,7 +2725,11 @@ a.qr-box:hover {
   transform: translateY(110%);
   transition: transform .3s ease;
 }
-.line-cta-sticky.show { transform: none; }
+
+.line-cta-sticky.show {
+  transform: none;
+}
+
 .line-cta-sticky-in {
   max-width: 1200px;
   margin: 0 auto;
@@ -2639,13 +2738,36 @@ a.qr-box:hover {
   justify-content: space-between;
   gap: 16px;
 }
-.line-cta-sticky-name { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 560px) {
-  .line-cta-sticky-name { display: none; }
-  .line-cta-sticky .btn.line-cta { width: 100%; padding: 12px 16px; }
-  .line-cta-hero .btn.line-cta { width: 100%; }
+
+.line-cta-sticky-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-@media (prefers-reduced-motion: reduce) { .line-cta-sticky { transition: none; } }
+
+@media (max-width: 560px) {
+  .line-cta-sticky-name {
+    display: none;
+  }
+
+  .line-cta-sticky .btn.line-cta {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .line-cta-hero .btn.line-cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-cta-sticky {
+    transition: none;
+  }
+}
 
 /* ============================================================
    產品頁「選購組合」卡片（products.html #bundles）
@@ -2656,6 +2778,7 @@ a.qr-box:hover {
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(16px, 2.4vw, 32px);
 }
+
 .bundle-card {
   display: flex;
   flex-direction: column;
@@ -2664,11 +2787,24 @@ a.qr-box:hover {
   border-radius: var(--img-radius);
   overflow: hidden;
 }
-.bundle-media { position: relative; aspect-ratio: 1080 / 945; background: var(--bg2); }
-.bundle-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.bundle-media {
+  position: relative;
+  aspect-ratio: 1080 / 945;
+  background: var(--bg2);
+}
+
+.bundle-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .bundle-badge {
   position: absolute;
-  top: 12px; right: 12px;
+  top: 12px;
+  right: 12px;
   background: var(--deep);
   color: #fff;
   font-size: 15px;
@@ -2677,12 +2813,14 @@ a.qr-box:hover {
   padding: 4px 12px;
   border-radius: 999px;
 }
+
 .bundle-body {
   flex: 1;
   display: flex;
   flex-direction: column;
   padding: clamp(18px, 2vw, 26px);
 }
+
 .bundle-items {
   list-style: none;
   margin: 12px 0 0;
@@ -2691,8 +2829,22 @@ a.qr-box:hover {
   font-size: 14px;
   line-height: 1.7;
 }
-.bundle-items li { padding-left: 14px; position: relative; }
-.bundle-items li::before { content: ''; position: absolute; left: 0; top: .8em; width: 5px; height: 1px; background: var(--mid); }
+
+.bundle-items li {
+  padding-left: 14px;
+  position: relative;
+}
+
+.bundle-items li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .8em;
+  width: 5px;
+  height: 1px;
+  background: var(--mid);
+}
+
 .bundle-price {
   margin-top: auto;
   padding-top: 20px;
@@ -2701,37 +2853,121 @@ a.qr-box:hover {
   color: var(--ink);
   letter-spacing: .02em;
 }
-.bundle-cur { font-size: .55em; font-weight: 500; margin-right: 2px; }
-.bundle-card .btn.line-cta { margin-top: 16px; width: 100%; padding: 12px 16px; }
-@media (max-width: 1024px) { .bundle-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .bundle-grid { grid-template-columns: 1fr; } }
+
+.bundle-cur {
+  font-size: .55em;
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.bundle-card .btn.line-cta {
+  margin-top: 16px;
+  width: 100%;
+  padding: 12px 16px;
+}
+
+@media (max-width: 1024px) {
+  .bundle-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .bundle-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* ============================================================
    合併產品介紹頁 /products/vs-essences
    每款產品一段 article
    ============================================================ */
 
-.vs-sub { font-size: clamp(17px, 1.8vw, 19px); }
-.vs-info { align-items: start; }
-/* 產品簡介：商品圖寬度＝文字區塊的一半（1:2）；手機上下排時圖片也只佔一半寬 */
-.split.vs-hero { grid-template-columns: 1fr 2fr; }
-@media (max-width: 768px) {
-  .split.vs-hero { grid-template-columns: 1fr; }
-  .vs-hero .product-hero-media { width: 50%; }
+.vs-sub {
+  font-size: clamp(17px, 1.8vw, 19px);
 }
-.vs-label { text-transform: none; }
-.vs-notes { list-style: none; margin-left: 0; padding: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
-.vs-notes li { padding-left: 1.4em; text-indent: -1.4em; }
-.vs-notes li::before { content: '✱'; display: inline-block; width: 1.4em; text-indent: 0; }
+
+.vs-info {
+  align-items: start;
+}
+
+/* 產品簡介：商品圖寬度＝文字區塊的一半（1:2）；手機上下排時圖片也只佔一半寬 */
+.split.vs-hero {
+  grid-template-columns: 1fr 2fr;
+}
+
+@media (max-width: 768px) {
+  .split.vs-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-hero .product-hero-media {
+    width: 50%;
+  }
+}
+
+.vs-label {
+  text-transform: none;
+}
+
+.vs-notes {
+  list-style: none;
+  margin-left: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.vs-notes li {
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+.vs-notes li::before {
+  content: '✱';
+  display: inline-block;
+  width: 1.4em;
+  text-indent: 0;
+}
+
 /* 產品名稱：比頁面大標題（.h2）小一級、中等粗細 */
-.h2.vs-name { font-size: clamp(20px, 2.2vw, 26px); font-weight: 500; }
-@media (max-width: 768px) { .h2.vs-name { font-size: 20px; } }
-.vs-reminder { list-style: none; margin: 8px 0 0; padding: 0; }
-.vs-reminder li { font-size: inherit; line-height: inherit; padding-left: 1.2em; text-indent: -1.2em; }
-.vs-reminder li::before { content: '*'; display: inline-block; width: 1.2em; text-indent: 0; }
+.h2.vs-name {
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .h2.vs-name {
+    font-size: 20px;
+  }
+}
+
+.vs-reminder {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.vs-reminder li {
+  font-size: inherit;
+  line-height: inherit;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+
+.vs-reminder li::before {
+  content: '*';
+  display: inline-block;
+  width: 1.2em;
+  text-indent: 0;
+}
 
 /* 段落標題（商品摘要／商品描述／使用方式／商品資訊）：上方留一段空白，標題下一條細線 */
-.vs-sechead { padding-top: clamp(48px, 6vw, 88px); }
+.vs-sechead {
+  padding-top: clamp(48px, 6vw, 88px);
+}
+
 .vs-sechead-t {
   /* 2026-12-03：段落標題改成小字、灰色，不搶內容 */
   font-family: var(--sans);
@@ -2743,109 +2979,510 @@ a.qr-box:hover {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
+
 /* 產品介紹頁的常見問答沿用 /faq 的版型；問題在這裡是 h3 */
-.faq-plain.vs-faq { max-width: none; }
-.faq-plain .faq-entry h3 { font-size: clamp(17px, 1.8vw, 20px); line-height: 1.6; }
-@media (max-width: 768px) { .vs-sechead-t { font-size: 14px; } }
+.faq-plain.vs-faq {
+  max-width: none;
+}
+
+.faq-plain .faq-entry h3 {
+  font-size: clamp(17px, 1.8vw, 20px);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .vs-sechead-t {
+    font-size: 14px;
+  }
+}
 
 /* 產品介紹頁（/products/vs-essences）內容寬度 1000px；用 calc 補回左右 padding */
-#product-detail .wrap { max-width: calc(1000px + 56px * 2); }
+#product-detail .wrap {
+  max-width: calc(1000px + 56px * 2);
+}
 
 /* ---- 2026-12-03 改版：商品簡介（圖片模組＋組合方案）與各段落 ---- */
 /* 圖片／預留框：填入圖片前顯示虛線框與說明文字（scripts/build-pages.mjs 的 IMG 設定） */
-.vs-img { position: relative; width: 100%; overflow: hidden; border-radius: var(--img-radius); background: var(--paper); }
-.vs-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vs-ph { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--mid); }
-.vs-ph-t { text-align: center; color: var(--mid-text); font-size: 14px; line-height: 1.6; padding: 12px; }
-.vs-ph-t small { font-size: 12px; letter-spacing: .5px; }
+.vs-img {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--img-radius);
+  background: var(--paper);
+}
 
-.vs-ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
-.vs-gallery-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-.vs-thumb { position: relative; aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; cursor: pointer; padding: 0; font: inherit; color: var(--mid-text); }
-.vs-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vs-thumb.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.vs-ov-sub { font-weight: 500; font-size: 16px; line-height: 1.6; }
-.vs-ov-steps { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 6px; }
-.vs-ov-steps li { display: grid; grid-template-columns: 4em 1fr; gap: 8px; font-size: 15px; line-height: 1.7; color: var(--ink-soft); }
-.vs-ov-step-n { color: var(--ink); font-weight: 500; }
-.vs-ov-ingr { list-style: none; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
-.vs-ov-ingr li { display: grid; gap: 1px; padding-left: 1em; position: relative; }
-.vs-ov-ingr li::before { content: ''; position: absolute; left: 0; top: .75em; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
-.vs-ov-ingr .vs-ingr-name { font-size: 15px; }
-.vs-sets { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--line); }
-.vs-set { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.vs-set-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.vs-set-name { font-weight: 500; font-size: 15px; }
-.vs-set-price { font-family: var(--serif); font-size: 17px; font-weight: 500; white-space: nowrap; }
-.vs-set-cur { font-size: 12px; margin-right: 3px; color: var(--ink-soft); }
-.vs-set-price small { font-size: 12px; color: var(--ink-soft); margin-left: 2px; }
-.vs-set-items { list-style: none; padding: 0; margin: 4px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.7; }
-.vs-set-items li::before { content: '・'; }
-.btn.line-cta.vs-buy { width: 100%; padding: 14px 16px; }
-.vs-buy-note { color: var(--ink-soft); }
+.vs-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-.h3.vs-lead-t { font-size: clamp(18px, 2.2vw, 22px); font-weight: 500; }
-.vs-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
-.vs-step-t { font-size: 17px; font-weight: 500; }
-.split.vs-ingr { align-items: center; }
-.vs-ingr-list { list-style: none; padding: 0; }
-.vs-ingr-list li { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.vs-ingr-list li:first-child { border-top: 1px solid var(--line); }
-.vs-ingr-name { font-weight: 500; }
-.vs-ingr-d { color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
-.vs-checks { list-style: none; padding: 0; display: grid; gap: 14px; }
-.vs-checks li { display: grid; gap: 2px; }
-.vs-check-t { font-size: clamp(16px, 1.3vw, 18px); font-weight: 500; line-height: 1.6; color: var(--ink); }
-.vs-check-d { font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
-.vs-claims { display: grid; gap: 6px; font-size: 16px; line-height: 1.7; color: var(--ink); }
-.vs-brand-txt { max-width: 720px; }
-.vs-usage-step { display: flex; gap: 18px; align-items: center; }
+.vs-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--mid);
+}
+
+.vs-ph-t {
+  text-align: center;
+  color: var(--mid-text);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px;
+}
+
+.vs-ph-t small {
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.vs-ov-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+
+.vs-gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.vs-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  color: var(--mid-text);
+}
+
+.vs-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vs-thumb.active {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.vs-ov-sub {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.vs-ov-steps {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.vs-ov-steps li {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.vs-ov-step-n {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vs-ov-ingr {
+  list-style: none;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.vs-ov-ingr li {
+  display: grid;
+  gap: 1px;
+  padding-left: 1em;
+  position: relative;
+}
+
+.vs-ov-ingr li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .75em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.vs-ov-ingr .vs-ingr-name {
+  font-size: 15px;
+}
+
+.vs-sets {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.vs-set {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.vs-set-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.vs-set-name {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.vs-set-price {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vs-set-cur {
+  font-size: 12px;
+  margin-right: 3px;
+  color: var(--ink-soft);
+}
+
+.vs-set-price small {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-left: 2px;
+}
+
+.vs-set-items {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.vs-set-items li::before {
+  content: '・';
+}
+
+.btn.line-cta.vs-buy {
+  width: 100%;
+  padding: 14px 16px;
+}
+
+.vs-buy-note {
+  color: var(--ink-soft);
+}
+
+.h3.vs-lead-t {
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 500;
+}
+
+.vs-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.vs-step-t {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.split.vs-ingr {
+  align-items: center;
+}
+
+.vs-ingr-list {
+  list-style: none;
+  padding: 0;
+}
+
+.vs-ingr-list li {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.vs-ingr-list li:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.vs-ingr-name {
+  font-weight: 500;
+}
+
+.vs-ingr-d {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.vs-checks {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.vs-checks li {
+  display: grid;
+  gap: 2px;
+}
+
+.vs-check-t {
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.vs-check-d {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.vs-claims {
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.vs-brand-txt {
+  max-width: 720px;
+}
+
+.vs-usage-step {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
 /* 使用方式的 Step 1／Step 2：圓圈 */
-.vs-step-circle { flex: none; width: 60px; height: 60px; border: 1px solid var(--ink); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: 1; color: var(--ink); }
-.vs-step-circle small { font-size: 9px; letter-spacing: 1.5px; margin-bottom: 3px; font-weight: 400; }
-.vs-tip { color: var(--ink-soft); }
-.vs-skin-list { list-style: none; padding: 0; display: grid; gap: 4px; color: var(--ink); }
+.vs-step-circle {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.vs-step-circle small {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-bottom: 3px;
+  font-weight: 400;
+}
+
+.vs-tip {
+  color: var(--ink-soft);
+}
+
+.vs-skin-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+}
 
 @media (max-width: 768px) {
-  .vs-ov-grid { grid-template-columns: 1fr; }
-  .vs-steps { grid-template-columns: 1fr; }
-  .vs-step { display: grid; grid-template-columns: 96px 1fr; column-gap: 16px; align-items: start; }
-  .vs-step .vs-img { grid-row: span 3; }
-  .vs-step .vs-step-n { margin-top: 0; }
+  .vs-ov-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-step {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .vs-step .vs-img {
+    grid-row: span 3;
+  }
+
+  .vs-step .vs-step-n {
+    margin-top: 0;
+  }
+
   /* 圖文段落在手機上：文字在上、圖在下 */
-  .split.vs-ingr { grid-template-columns: 1fr; }
-  .split.vs-ingr > .vs-img { order: 2; }
+  .split.vs-ingr {
+    grid-template-columns: 1fr;
+  }
+
+  .split.vs-ingr>.vs-img {
+    order: 2;
+  }
 }
 
 /* 2026-12-04：產品介紹頁所有文字靠左（麵包屑、使用回饋的評分與連結原本置中；首頁的評論區不受影響） */
 #product-detail .crumb,
-#product-detail .center { text-align: left; }
+#product-detail .center {
+  text-align: left;
+}
 
 /* 商品介紹：三步驟（獨立一段，數字編號） */
-.vs-steps-list { padding-left: 1.4em; display: grid; gap: 6px; }
-.vs-steps-list li { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.75; color: var(--ink-soft); padding-left: 4px; }
-.vs-steps-list li::marker { color: var(--ink); font-weight: 500; }
-.vs-steps-list .vs-ov-step-n { margin-right: .5em; }
+.vs-steps-list {
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+}
+
+.vs-steps-list li {
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.75;
+  color: var(--ink-soft);
+  padding-left: 4px;
+}
+
+.vs-steps-list li::marker {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vs-steps-list .vs-ov-step-n {
+  margin-right: .5em;
+}
 
 /* 2026-12-04：商品簡介右欄全部改小字、加大段落間距，版面留白 */
-.vs-ov-info .vs-ov-block { margin-top: clamp(32px, 4vw, 44px); }
-.vs-ov-info .vs-ov-sub { font-size: 14px; font-weight: 500; letter-spacing: .5px; color: var(--ink); }
-.vs-ov-info .vs-ov-ingr { margin-top: 16px; padding-top: 18px; gap: 12px; }
-.vs-ov-info .vs-ov-ingr li { display: block; font-size: 13px; line-height: 1.85; color: var(--ink-soft); }
-.vs-ov-info .vs-ov-ingr li::before { top: .85em; width: 3px; height: 3px; }
-.vs-ov-info .vs-ov-ingr .vs-ingr-name { font-size: inherit; font-weight: 500; color: var(--ink); }
-.vs-ov-info .vs-sets { margin-top: 16px; }
-.vs-ov-info .vs-set { padding: 16px 0; }
-.vs-ov-info .vs-set-name { font-size: 14px; }
-.vs-ov-info .vs-set-price { font-size: 15px; }
-.vs-ov-info .vs-set-cur, .vs-ov-info .vs-set-price small { font-size: 11px; }
-.vs-ov-info .vs-set-items { font-size: 12px; line-height: 1.8; margin-top: 6px; }
-.vs-ov-info .vs-buy-note { font-size: 12px; line-height: 1.8; margin-top: 14px; }
+.vs-ov-info .vs-ov-block {
+  margin-top: clamp(32px, 4vw, 44px);
+}
+
+.vs-ov-info .vs-ov-sub {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .5px;
+  color: var(--ink);
+}
+
+.vs-ov-info .vs-ov-ingr {
+  margin-top: 16px;
+  padding-top: 18px;
+  gap: 12px;
+}
+
+.vs-ov-info .vs-ov-ingr li {
+  display: block;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.vs-ov-info .vs-ov-ingr li::before {
+  top: .85em;
+  width: 3px;
+  height: 3px;
+}
+
+.vs-ov-info .vs-ov-ingr .vs-ingr-name {
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.vs-ov-info .vs-sets {
+  margin-top: 16px;
+}
+
+.vs-ov-info .vs-set {
+  padding: 16px 0;
+}
+
+.vs-ov-info .vs-set-name {
+  font-size: 14px;
+}
+
+.vs-ov-info .vs-set-price {
+  font-size: 15px;
+}
+
+.vs-ov-info .vs-set-cur,
+.vs-ov-info .vs-set-price small {
+  font-size: 11px;
+}
+
+.vs-ov-info .vs-set-items {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+
+.vs-ov-info .vs-buy-note {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 14px;
+}
 
 /* 品牌理念內文（標題以外）用小字 */
-.vs-brand-txt .lead, .vs-brand-txt .body { font-size: 14px; line-height: 1.9; }
+.vs-brand-txt .lead,
+.vs-brand-txt .body {
+  font-size: 14px;
+  line-height: 1.9;
+}
 
 /* 常見問答、使用回饋的段落標題：小標題字級（與 .vs-lead-t 相同） */
-.vs-sechead-t.big { font-size: clamp(18px, 2.2vw, 22px); font-weight: 500; letter-spacing: 0; color: var(--ink); padding-bottom: 14px; }
+.vs-sechead-t.big {
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+  padding-bottom: 14px;
+}
+
 /* 本頁常見問答的問題：一般內文字級、粗體 */
-#product-detail .vs-faq .faq-entry h3 { font-size: clamp(16px, 1.3vw, 18px); font-weight: 500; line-height: 1.7; color: var(--ink); }
+#product-detail .vs-faq .faq-entry h3 {
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink);
+}

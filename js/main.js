@@ -220,23 +220,30 @@ function setText(id, v) { var el = document.getElementById(id); if (el && v != n
 function setHTML(id, v) { var el = document.getElementById(id); if (el && v != null) el.innerHTML = v; }
 
 /* ============ 產品 ============ */
-function productCardHTML(p, mediaH, imgOverride, ctaText) {
+function productCardHTML(p, mediaH, imgOverride, ctaText, isHome) {
   var h = mediaH ? (' style="height:' + mediaH + '"') : '';
   var img = imgOverride || p.img;
   var alt = p.en + ' ' + p.name;
-  var cta = ctaText
-    ? '<span class="btn ghost">' + ctaText + '</span>'
-    : '<span class="tlink">了解更多 →</span>';
-  return '<a href="' + productPath(p) + '" class="pcard">'
+  var bundles = isHome && p.homeBundles && p.homeBundles.length
+    ? '<ul class="home-product-bundles">' + p.homeBundles.map(function (b) {
+      return '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span></li>';
+    }).join('') + '</ul>' : '';
+  var cta = isHome
+    ? '<a href="' + productPath(p) + '" class="btn ghost">了解更多</a>'
+      + '<a href="https://lin.ee/ZiwmByI" class="btn home-product-buy" target="_blank" rel="noopener" data-cta="HOME_' + p.code + '" data-cta-loc="home_product">洽詢購買</a>'
+    : (ctaText ? '<span class="btn ghost">' + ctaText + '</span>' : '<span class="tlink">了解更多 →</span>');
+  return (isHome ? '<article class="pcard"><a href="' + productPath(p) + '">' : '<a href="' + productPath(p) + '" class="pcard">')
     + '<div class="media product"' + (img ? '' : ' data-mono="' + p.code + '"') + h + '>'
     + (img ? '<img class="media-img" src="' + asset(img) + '" alt="' + alt + '" loading="lazy">' : '')
     + (p.hoverImg ? '<div class="media-hover"><img src="' + asset(p.hoverImg) + '" alt="' + alt + ' 特寫" loading="lazy"></div>' : '')
     + (p.hoverTitle ? '<div class="media-cap"><span class="media-cap-t">' + p.hoverTitle + '</span><span class="media-cap-d">' + p.hoverDesc + '</span></div>' : '')
     + '</div>'
     + '<h3 class="h3 mt24">' + p.en + ' ' + p.name + '</h3>'
-    + '<p class="body mt8">' + p.tagline + '</p>'
-    + '<div class="mt16">' + cta + '</div>'
-    + '</a>';
+    + (isHome ? '</a>' : '')
+    + '<p class="body mt8">' + (isHome ? nl2br(p.homeDescription || p.tagline) : p.tagline) + '</p>'
+    + bundles
+    + '<div class="' + (isHome ? 'home-product-actions ' : '') + 'mt16">' + cta + '</div>'
+    + (isHome ? '</article>' : '</a>');
 }
 
 /* 自訂播放/暫停按鈕（取代被 controls=0 關掉的原生控制列） */
@@ -277,7 +284,7 @@ var HOME_PRODUCT_ROW_CLASS = {
 };
 
 function homeProductRowHTML(p, videoFirst) {
-  var card = productCardHTML(p, null, p.homeImg || p.img, HOME_PRODUCT_CTA[p.id]);
+  var card = productCardHTML(p, null, p.homeImg || p.img, null, true);
   var video = productVideoHTML(p);
   var rowClass = 'pfeature-row' + (HOME_PRODUCT_ROW_CLASS[p.id] ? ' ' + HOME_PRODUCT_ROW_CLASS[p.id] : '');
   return '<div class="' + rowClass + '">'

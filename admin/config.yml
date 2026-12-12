@@ -35,6 +35,14 @@ collections:
               - { name: banner, label: 產品頁橫幅（也會當成分享預覽圖）, widget: image, required: false }
               - { name: heroImg, label: 產品頁主圖, widget: image, required: false }
               - { name: tagline, label: 一句話賣點, widget: string }
+              - { name: homeDescription, label: 首頁產品說明, widget: text, required: false }
+              - name: homeBundles
+                label: 首頁組合售價
+                widget: list
+                required: false
+                fields:
+                  - { name: name, label: 組合名稱, widget: string }
+                  - { name: price, label: "售價（例如 6,800）", widget: string }
               - { name: intro, label: 產品簡介, widget: text }
               - { name: highlights, label: 重點標籤（產品頁簡介下方的小圓標）, widget: list, required: false, field: { name: item, label: 標籤, widget: string } }
               - name: videoId

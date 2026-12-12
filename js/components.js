@@ -33,7 +33,8 @@
       <a href="/about"    data-page="about">關於</a>
       <a href="/products" data-page="products">產品</a>
       <a href="/faq"      data-page="faq">問答</a>
-      <a href="/contact"  data-page="contact">購買</a>
+      <a href="/contact"  data-page="contact">通路</a>
+      <a class="btn solid header-cta" href="https://lin.ee/ZiwmByI" target="_blank" rel="noopener" data-cta="NAV01" data-cta-loc="header">洽詢購買</a>
     </nav>
     <button class="burger mob" id="burger" type="button"
       aria-label="開啟選單" aria-expanded="false" aria-controls="mmenu">
@@ -45,7 +46,8 @@
     <a href="/about">關於</a>
     <a href="/products">產品</a>
     <a href="/faq">常見問答</a>
-    <a href="/contact">購買</a>
+    <a href="/contact">通路</a>
+    <a class="btn solid header-cta" href="https://lin.ee/ZiwmByI" target="_blank" rel="noopener" data-cta="NAV01" data-cta-loc="header_mobile">洽詢購買</a>
   </nav>
 </header>`;
 
@@ -60,7 +62,7 @@
       <a href="/about">關於</a>
       <a href="/products">產品</a>
       <a href="/faq">問答</a>
-      <a href="/contact">購買</a>
+      <a href="/contact">通路</a>
     </div>
     <div class="ftr-grid">
       <div class="ftr-logo">

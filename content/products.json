@@ -11,6 +11,11 @@
       "hoverTitle": "沛素-S",
       "hoverDesc": "外泌體細緻膚質",
       "tagline": "柔潤、透亮肌膚、細緻毛孔",
+      "homeDescription": "養出肌膚自然透亮\n訊聯人體外泌體＋小分子多胜肽\n肌膚修護能量\n細緻毛孔、透亮肌膚、柔潤膚觸",
+      "homeBundles": [
+        { "name": "沛素V+S精華組", "price": "6,800" },
+        { "name": "沛素S+S精華組", "price": "5,688" }
+      ],
       "intro": "使用合法優質外泌體結合多胜肽，調理肌膚，在家悄悄變美",
       "feature": "柔潤、透亮肌膚、細緻毛孔",
       "ingredients": [
@@ -92,6 +97,11 @@
       "hoverTitle": "沛素-V",
       "hoverDesc": "蜂胜肽緊緻撫紋",
       "tagline": "專為淡化肌膚紋路打造",
+      "homeDescription": "專為淡化肌膚紋路打造\n蜂胜肽x小分子多胜肽\n三重肌膚保護成分\n肌膚修護成分 β-葡聚醣",
+      "homeBundles": [
+        { "name": "沛素V+S精華組", "price": "6,800" },
+        { "name": "沛素V+V精華組", "price": "7,888" }
+      ],
       "intro": "蜂胜肽精華，有助於維持肌膚彈性與緊緻，讓肌膚展現澎潤光澤與年輕活力。",
       "feature": "專為淡化肌膚紋路打造",
       "ingredients": [

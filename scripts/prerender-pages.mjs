@@ -35,18 +35,28 @@ const productPath = (p) => '/products/' + String(p.id).toLowerCase();
 const HOME_CTA = { 'V-essence': '我要淡化細紋 →', 'S-essence': '我要細緻肌膚 →' };
 const ROW_CLASS = { 'V-essence': 'pfeature-row-v', 'S-essence': 'pfeature-row-s' };
 
-function cardHTML(p, img, cta) {
+function cardHTML(p, img, cta, isHome) {
   const alt = p.en + ' ' + p.name;
-  return '<a href="' + productPath(p) + '" class="pcard">'
+  const bundles = isHome && p.homeBundles && p.homeBundles.length
+    ? '<ul class="home-product-bundles">' + p.homeBundles.map((b) =>
+      '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span></li>'
+    ).join('') + '</ul>' : '';
+  const actions = isHome
+    ? '<a href="' + productPath(p) + '" class="btn ghost">了解更多</a>'
+      + '<a href="https://lin.ee/ZiwmByI" class="btn home-product-buy" target="_blank" rel="noopener" data-cta="HOME_' + p.code + '" data-cta-loc="home_product">洽詢購買</a>'
+    : (cta ? '<span class="btn ghost">' + cta + '</span>' : '<span class="tlink">了解更多 →</span>');
+  return (isHome ? '<article class="pcard"><a href="' + productPath(p) + '">' : '<a href="' + productPath(p) + '" class="pcard">')
     + '<div class="media product"' + (img ? '' : ' data-mono="' + p.code + '"') + '>'
     + (img ? '<img class="media-img" src="' + asset(img) + '" alt="' + alt + '" loading="lazy">' : '')
     + (p.hoverImg ? '<div class="media-hover"><img src="' + asset(p.hoverImg) + '" alt="' + alt + ' 特寫" loading="lazy"></div>' : '')
     + (p.hoverTitle ? '<div class="media-cap"><span class="media-cap-t">' + p.hoverTitle + '</span><span class="media-cap-d">' + p.hoverDesc + '</span></div>' : '')
     + '</div>'
     + '<h3 class="h3 mt24">' + p.en + ' ' + p.name + '</h3>'
-    + '<p class="body mt8">' + p.tagline + '</p>'
-    + '<div class="mt16">' + (cta ? '<span class="btn ghost">' + cta + '</span>' : '<span class="tlink">了解更多 →</span>') + '</div>'
-    + '</a>';
+    + (isHome ? '</a>' : '')
+    + '<p class="body mt8">' + (isHome ? nl2br(p.homeDescription || p.tagline) : p.tagline) + '</p>'
+    + bundles
+    + '<div class="' + (isHome ? 'home-product-actions ' : '') + 'mt16">' + actions + '</div>'
+    + (isHome ? '</article>' : '</a>');
 }
 
 function videoHTML(p) {
@@ -65,7 +75,7 @@ function videoHTML(p) {
 
 function homeRowHTML(p) {
   return '<div class="pfeature-row' + (ROW_CLASS[p.id] ? ' ' + ROW_CLASS[p.id] : '') + '">'
-    + videoHTML(p) + cardHTML(p, p.homeImg || p.img, HOME_CTA[p.id]) + '</div>';
+    + videoHTML(p) + cardHTML(p, p.homeImg || p.img, null, true) + '</div>';
 }
 
 /* ---- 取代標記區塊 ---- */

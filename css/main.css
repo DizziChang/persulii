@@ -1370,11 +1370,11 @@ h3.in-view {
 }
 
 /* footer 社群 icon */
-.ftr li.ftr-social {
+.ftr .ftr-social {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 8px
+  margin-top: 16px
 }
 
 .ftr .ftr-social a {
@@ -1390,14 +1390,8 @@ h3.in-view {
 }
 
 .ftr .ftr-social svg {
-  width: 28px;
-  height: 28px
-}
-
-/* Line 的圖形本身內縮，放大補償視覺大小 */
-.ftr .ftr-social a:first-child svg {
-  width: 36px;
-  height: 36px
+  width: 24px;
+  height: 24px
 }
 
 /* ---- FOOTER ---- */
@@ -1410,8 +1404,64 @@ h3.in-view {
 
 .ftr-grid {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 36px
+}
+
+.ftr-company {
+  min-width: 0;
+}
+
+.ftr-company .info li {
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+
+.ftr-company .info {
+  margin-top: 0;
+}
+
+.ftr-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: end;
+  gap: 16px;
+}
+
+.ftr .ftr-line-service {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ftr-line-qr {
+  display: block;
+  width: 120px;
+  height: 120px;
+  opacity: .9;
+}
+
+.ftr .ftr-returns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font-size: 12px;
+  opacity: .5;
+}
+
+.ftr .ftr-returns:hover,
+.ftr .ftr-returns:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 .ftr-flex-item {
@@ -1432,10 +1482,12 @@ h3.in-view {
 }
 
 .ftr .logo {
-  height: 68px;
+  display: block;
+  width: auto;
+  height: 75px;
   filter: brightness(0) invert(1);
   opacity: .92;
-  margin-bottom: 8px
+  margin: 0 0 16px
 }
 
 .ftr h4 {
@@ -1494,6 +1546,25 @@ h3.in-view {
   letter-spacing: .04em
 }
 
+.ftr .info .ftr-company-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.ftr-company-heading > span {
+  white-space: nowrap;
+}
+
+.ftr-company-heading .ftr-social {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
 .ftr-flex-cert {
   display: flex;
   flex-direction: column;
@@ -1512,9 +1583,9 @@ h3.in-view {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 14px;
+  gap: 32px;
   flex-wrap: wrap;
-  margin-top: 8px;
+  margin-top: 24px;
   padding-top: 8px;
   /* border-top: 1px solid rgba(255, 255, 255, .12); */
   font-size: 12px;
@@ -1527,6 +1598,12 @@ h3.in-view {
 
 .ftr-bottom .lang span.on {
   color: #fff
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .ftr-grid {
+    gap: 16px;
+  }
 }
 
 /* prev/next */
@@ -1973,12 +2050,19 @@ h3.in-view {
     gap: 28px;
   }
 
-  .ftr-grid-item {
+  .ftr-company {
     width: fit-content;
     margin: auto;
   }
+
   .ftr-logo {
     text-align: center;
+  }
+
+  .ftr-actions {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
   }
 
   .ftr-flex-item {
@@ -1991,7 +2075,7 @@ h3.in-view {
     margin-top: 24px;
   }
 
-  .ftr li.ftr-social {
+  .ftr .ftr-social {
     justify-content: center
   }
 

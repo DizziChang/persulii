@@ -405,7 +405,8 @@ const STATIC_PAGES = [
   { path: '/about', files: ['about.html', 'content/about-sections.json'] },
   { path: '/products', files: ['products.html', 'content/products.json'] },
   { path: '/faq', files: ['faq.html', 'content/faq.json'] },
-  { path: '/contact', files: ['contact.html', 'content/contact-channels.json', 'content/settings-contact.json'] }
+  { path: '/contact', files: ['contact.html', 'content/contact-channels.json', 'content/settings-contact.json'] },
+  { path: '/returns', files: ['returns.html'] }
 ];
 
 /* video 擴充的子標籤有固定順序，對調會驗證失敗。attr() 逸出的字元

@@ -26,6 +26,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFooters } from './site-footer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'products');
@@ -565,3 +566,6 @@ console.log('  ✓ sitemap.xml（' + (STATIC_PAGES.length + 1) + ' 筆）');
 
 /* 預渲染首頁／產品總覽／關於／FAQ 的內文（見 prerender-pages.mjs） */
 await import('./prerender-pages.mjs');
+
+/* 共用頁尾必須寫進每個公開頁面的 HTML，任何資料缺漏都會中止建置。 */
+console.log('  ✓ ' + writeFooters(ROOT) + ' 個公開頁面產生並驗證靜態頁尾');

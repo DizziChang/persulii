@@ -1,0 +1,25 @@
+name: Check static site
+
+on:
+  pull_request:
+    branches: [dev, master]
+  push:
+    branches: [dev, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test scripts/site-footer.test.mjs
+      - run: node scripts/build-pages.mjs
+      - run: node scripts/stamp-assets.mjs
+      - run: node scripts/check-footer.mjs

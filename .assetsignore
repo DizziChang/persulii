@@ -8,14 +8,16 @@
 .claude/
 CLAUDE.md
 .git/
+.github/
 .wrangler/
 scripts/
+docs/
 worker/
 wrangler.jsonc
 部署方案規劃.md
 退換貨政策草稿.md
 
-# 舊版的頁首／頁尾片段，現由 js/components.js 直接產生，已無引用
+# 頁尾版型只供建置使用；舊版頁首片段也不需對外提供
 html/
 
 .dev.vars*

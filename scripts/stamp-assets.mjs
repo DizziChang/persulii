@@ -21,8 +21,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkFooters } from './site-footer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/* 即使有人只執行快取更新，也不能讓空白或過期的頁尾通過。 */
+console.log('  ✓ ' + checkFooters(ROOT) + ' 個公開頁面靜態頁尾檢查通過');
 
 /* admin 由 Sveltia CMS 自行載入外部資源，images／content 沒有 HTML，一併略過 */
 const SKIP_DIRS = new Set(['node_modules', 'admin', 'images', 'content', 'scripts']);

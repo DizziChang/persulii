@@ -9,6 +9,10 @@
   // run_worker_first 不開的話，實際存在的檔案會被 Cloudflare 直接送出，
   // Worker 根本不會被呼叫，維護頁也就擋不到 index.html 這類請求。
   "main": "worker/index.js",
+  // 手動 wrangler deploy 也強制重新產生並檢查 HTML，避免略過雲端 Build command。
+  "build": {
+    "command": "node scripts/build-pages.mjs && node scripts/stamp-assets.mjs"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

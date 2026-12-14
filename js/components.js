@@ -1,12 +1,14 @@
 /* ============================================================
-   components.js — header & footer 元件
-   在每頁 <body> 結尾載入此檔即可自動注入 header 與 footer。
+   components.js — header 元件
+   在每頁 <body> 結尾載入此檔即可自動注入 header。
+   Footer 由 scripts/site-footer.mjs 在建置時寫入 HTML，不依賴 JS 或網路請求。
 
    使用方式：
      <body data-page="home">
        <div id="site-header"></div>
        <!-- 頁面內容 -->
        <div id="site-footer"></div>
+       <!-- 新增頁面後執行 node scripts/build-pages.mjs，填入靜態頁尾 -->
        <script src="/js/components.js"></script>
      </body>
 
@@ -51,71 +53,10 @@
   </nav>
 </header>`;
 
-  /* ---- Footer HTML（內容來自 content/settings-footer.json） ---- */
-  function footerHTML(s) {
-    var f = s.footer;
-    return `
-<footer class="ftr">
-  <div class=" wrap">
-   <div class="ftr-flex-item">
-      <a href="/">首頁</a>
-      <a href="/about">關於</a>
-      <a href="/products">產品</a>
-      <a href="/faq">問答</a>
-      <a href="/contact">通路</a>
-    </div>
-    <div class="ftr-grid">
-      <div class="ftr-flex-cert">
-        <div class="ftr-logo">
-          <img class="logo" src="${IMG_LOGO_GREY}" alt="per-sulii 沛素">
-        </div>
-        <p class="ftr-cert-sub">${f.tagline}</p>
-        <span class="ftr-cert-chip">${f.cert_chip}</span>
-      </div>
-      <div class="ftr-actions">
-        <a class="ftr-line-service" href="${f.social.line}" target="_blank" rel="noopener">
-          <img class="ftr-line-qr" src="/images/persulii-lineoa_W.webp" width="120" height="120" alt="沛素官方 LINE 客服 QR code" loading="lazy">
-          <span>沛素官方Line客服</span>
-        </a>
-      </div>
-      <div class="ftr-company">
-        <ul class="info">
-          <li class="ftr-company-heading">
-            <span>${f.company}</span>
-        <div class="ftr-social">
-              <a href="${f.social.facebook}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.96H15.83c-1.49 0-1.96.92-1.96 1.87v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.02 24 18.06 24 12.07z"/></svg>
-              </a>
-              <a href="${f.social.instagram}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></svg>
-              </a>
-        </div>
-          </li>
-          <li>${f.address}</li>
-          <li>統一編號 ｜ ${f.tax_id}</li>
-          ${f.phone ? `<li>聯絡電話 ｜ ${f.phone}</li>` : ''}
-          <li>聯絡信箱 ｜ ${f.email}</li>
-          <li><a href="/returns" class="ftr-returns">退貨政策</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="ftr-bottom">
-    <span>${f.copyright}</span>
-    </div>
-  </div>
-</footer>`;
-  }
-
   /* ---- 注入 ---- */
   function inject() {
     var hp = document.getElementById('site-header');
-    var fp = document.getElementById('site-footer');
     if (hp) hp.innerHTML = HEADER;
-    if (fp) {
-      fetch('/content/settings-footer.json').then(function (r) { return r.json(); }).then(function (s) {
-        fp.innerHTML = footerHTML(s);
-      }).catch(console.error);
-    }
     initHeaderScroll();
 
     /* active nav */

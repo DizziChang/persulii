@@ -42,6 +42,7 @@ collections:
                 required: false
                 fields:
                   - { name: name, label: 組合名稱, widget: string }
+                  - { name: contents, label: 組合內容（容量與瓶數）, widget: string }
                   - { name: price, label: "售價（例如 6,800）", widget: string }
               - { name: intro, label: 產品簡介, widget: text }
               - { name: highlights, label: 重點標籤（產品頁簡介下方的小圓標）, widget: list, required: false, field: { name: item, label: 標籤, widget: string } }

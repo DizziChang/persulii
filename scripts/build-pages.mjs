@@ -28,6 +28,7 @@ import { writeFooters } from './site-footer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'products');
+const seller = JSON.parse(readFileSync(join(ROOT, 'content/settings-footer.json'), 'utf8')).footer;
 
 const SITE_URL = 'https://persulii.com.tw';
 const SITE_NAME = 'per-sulii 沛素';
@@ -50,6 +51,54 @@ function attr(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* 購買方式與首頁產品卡共用售價，禁止同名組合出現不同內容或金額。 */
+function purchaseOffers(products) {
+  const offers = new Map();
+  for (const product of products) {
+    for (const bundle of product.homeBundles || []) {
+      if (!bundle.name?.trim() || !bundle.contents?.trim() || !/^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(bundle.price)) {
+        throw new Error('商品組合缺少名稱、內容或有效售價：' + (bundle.name || product.id));
+      }
+      const previous = offers.get(bundle.name);
+      if (previous && (previous.price !== bundle.price || previous.contents !== bundle.contents)) {
+        throw new Error('同名商品組合的內容或售價不一致：' + bundle.name);
+      }
+      offers.set(bundle.name, bundle);
+    }
+  }
+  if (!offers.size) throw new Error('缺少商品組合與售價');
+  return [...offers.values()];
+}
+
+function purchaseSectionHTML(p) {
+  const rows = purchaseOffers([p]).map((bundle) => '<tr><th scope="row">' + attr(bundle.name)
+    + '</th><td>' + attr(bundle.contents) + '</td><td class="product-purchase-amount">NT$ '
+    + attr(bundle.price) + '／組</td></tr>').join('');
+  return '<section class="sec tight product-purchase" id="purchase" aria-labelledby="purchase-title"><div class="wrap">'
+    + '<h2 class="h3" id="purchase-title">購買方式</h2>'
+    + '<p class="body mt16">請透過官方 LINE 洽詢訂購。以下為商品組合的每組內容與售價，均以新臺幣（NT$）計價。</p>'
+    + '<table class="product-purchase-table mt24"><caption class="sr-only">商品組合內容與每組售價</caption>'
+    + '<thead><tr><th scope="col">商品組合</th><th scope="col">組合內容</th><th scope="col">每組售價</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table>'
+    + '<div class="product-purchase-actions mt24"><a class="btn solid" href="' + attr(seller.social.line)
+    + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(p.code)
+    + '" data-cta-loc="product_purchase">官方 LINE 洽詢訂購</a>'
+    + '<a class="tlink" href="/returns">退貨政策</a></div></div></section>';
+}
+
+/* 與全站靜態頁尾使用同一份已驗證的賣家資料。 */
+function sellerSectionHTML() {
+  const rows = [
+    ['公司名稱', attr(seller.company)],
+    ['統一編號', attr(seller.tax_id)],
+    ['聯絡電話', '<a class="tlink" href="tel:' + attr(seller.phone) + '">' + attr(seller.phone) + '</a>'],
+    ['聯絡信箱', '<a class="tlink" href="mailto:' + attr(seller.email) + '">' + attr(seller.email) + '</a>'],
+    ['公司地址', attr(seller.address)]
+  ].map(([label, value]) => '<tr><th scope="row">' + label + '</th><td>' + value + '</td></tr>').join('');
+  return '<section class="sec tight product-seller" id="seller-info" aria-labelledby="seller-title"><div class="wrap">'
+    + '<h2 class="h3" id="seller-title">賣家資訊</h2><table class="pspecs mt24">' + rows + '</table></div></section>';
 }
 
 /* 保養功效說明：\n 拆成多個 span 而非直接 <br>，手機版靠 CSS 把 span 疊成一行一個，
@@ -218,7 +267,7 @@ function detailHTML(p, next) {
     + '<p class="lead mt16">' + p.tagline + '</p>'
     + '<p class="body">' + p.intro + '</p>'
     + (p.highlights && p.highlights.length ? '<div class="chips mt24">' + p.highlights.map((h) => '<span class="chip">' + h + '</span>').join('') + '</div>' : '')
-    + '<div class="mt32"><a href="/contact" class="btn solid">購買沛素洽詢官方認證夥伴 ▸ </a></div>'
+    + '<div class="mt32"><a href="#purchase" class="btn solid">查看購買方式 ▸</a></div>'
     + '</div>'
     + '</div></section>'
     + '<section class="sec tight" id="product-feature-sec" style="background:var(--bg)"><div class="wrap">' + featureSection + '</div></section>'
@@ -227,6 +276,8 @@ function detailHTML(p, next) {
     + reminderSection
     + '' /* TODO: 暫時隱藏「規格與認證」區塊 */
     + bottleSection
+    + sellerSectionHTML()
+    + purchaseSectionHTML(p)
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'
@@ -456,6 +507,8 @@ if (!products.length) {
   console.error('content/products.json 沒有任何產品，中止建置。');
   process.exit(1);
 }
+
+purchaseOffers(products);
 
 const seen = new Set();
 for (const p of products) {

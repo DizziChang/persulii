@@ -820,6 +820,7 @@ h3.in-view {
   width: 100%;
   text-align: left;
   align-self: start;
+  padding: 12px;
   padding-bottom: 24px;
 }
 

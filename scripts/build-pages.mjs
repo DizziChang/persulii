@@ -78,13 +78,13 @@ function purchaseSectionHTML(p) {
     + attr(bundle.price) + '／組</td></tr>').join('');
   return '<section class="sec tight product-purchase" id="purchase" aria-labelledby="purchase-title"><div class="wrap">'
     + '<h2 class="h3" id="purchase-title">購買方式</h2>'
-    + '<p class="body mt16">請透過官方 LINE 洽詢訂購。以下為商品組合的每組內容與售價，均以新臺幣（NT$）計價。</p>'
+    + '<p class="body mt16">請透過官方 LINE 或<a class="text-link" href="/contact">沛素合作夥伴</a>洽詢訂購。 商品定價皆為含稅價，官方 LINE 訂購含免費寄送。</p>'
     + '<table class="product-purchase-table mt24"><caption class="sr-only">商品組合內容與每組售價</caption>'
     + '<thead><tr><th scope="col">商品組合</th><th scope="col">組合內容</th><th scope="col">每組售價</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table>'
     + '<div class="product-purchase-actions mt24"><a class="btn solid" href="' + attr(seller.social.line)
     + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(p.code)
-    + '" data-cta-loc="product_purchase">官方 LINE 洽詢訂購</a>'
+    + '" data-cta-loc="product_purchase">LINE 洽詢訂購</a>'
     + '<a class="tlink" href="/returns">退貨政策</a></div></div></section>';
 }
 

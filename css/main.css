@@ -193,7 +193,8 @@ h3.in-view {
   position: relative;
 }
 
-.body {
+.body,
+.home-product-bundles {
   font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.75;
   color: var(--ink-soft);
@@ -819,6 +820,7 @@ h3.in-view {
   width: 100%;
   text-align: left;
   align-self: start;
+  padding: 12px;
   padding-bottom: 24px;
 }
 
@@ -891,6 +893,66 @@ h3.in-view {
 .pfeature-row .btn.ghost:hover {
   background: #fff;
   color: #000
+}
+
+.pfeature-row .pcard {
+  cursor: auto;
+  align-self: stretch;
+}
+
+.pfeature-row .pcard > p.body {
+  font-size: clamp(15px, 1vw, 16px);
+}
+
+.home-product-bundles {
+  display: grid;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 0;
+  list-style: none;
+  color: #fff;
+}
+
+.home-product-bundles li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .35);
+}
+
+.home-product-price {
+  white-space: nowrap;
+}
+
+.home-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.home-product-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+.pfeature-row .btn.home-product-buy {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+.pfeature-row .btn.home-product-buy:hover,
+.pfeature-row .btn.home-product-buy:focus-visible {
+  background: var(--bg2);
+  border-color: var(--bg2);
+  color: #000;
 }
 
 .pfeature-row-v {
@@ -1309,11 +1371,11 @@ h3.in-view {
 }
 
 /* footer 社群 icon */
-.ftr li.ftr-social {
+.ftr .ftr-social {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 8px
+  margin-top: 16px
 }
 
 .ftr .ftr-social a {
@@ -1329,14 +1391,8 @@ h3.in-view {
 }
 
 .ftr .ftr-social svg {
-  width: 28px;
-  height: 28px
-}
-
-/* Line 的圖形本身內縮，放大補償視覺大小 */
-.ftr .ftr-social a:first-child svg {
-  width: 36px;
-  height: 36px
+  width: 24px;
+  height: 24px
 }
 
 /* ---- FOOTER ---- */
@@ -1349,56 +1405,64 @@ h3.in-view {
 
 .ftr-grid {
   display: grid;
-  /* 左 30% 放 logo，右 70% 放品牌標語與公司資訊；兩欄垂直置中對齊 */
-  grid-template-columns: 3fr 7fr;
   align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 36px
 }
 
-.ftr-logo {
-  justify-self: start
+.ftr-company {
+  min-width: 0;
 }
 
-/* 標語＋per-sulii TAIWAN 標籤排成一行，放在公司資訊上方 */
-.ftr-info-head {
+.ftr-company .info li {
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+
+.ftr-company .info {
+  margin-top: 0;
+}
+
+.ftr-actions {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: end;
   gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px
 }
 
-.ftr-info-head .ftr-cert-sub {
-  margin: 0;
-  text-align: left
+.ftr .ftr-line-service {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-/* 公司資訊排兩欄，善用右側較寬的空間 */
-.ftr-grid-item .info {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-  column-gap: 48px
+.ftr-line-qr {
+  display: block;
+  width: 120px;
+  height: 120px;
+  opacity: .9;
 }
 
-.ftr-grid-item .info li:not(.ftr-social) {
-  line-height: 1.9
-}
-
-.ftr-grid-item .info li.ftr-social {
-  grid-column: 1 / -1
-}
-
-/* 頁尾最下方的退貨政策：純文字連結，跟版權文字同大小 */
-.ftr .ftr-bottom a.ftr-tag {
-  display: inline;
+.ftr .ftr-returns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  color: #fff;
   font-size: 12px;
-  line-height: inherit;
-  color: #83867f
+  opacity: .5;
 }
 
-.ftr .ftr-bottom a.ftr-tag:hover {
-  color: #fff
+.ftr .ftr-returns:hover,
+.ftr .ftr-returns:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 .ftr-flex-item {
@@ -1419,10 +1483,12 @@ h3.in-view {
 }
 
 .ftr .logo {
-  height: 68px;
+  display: block;
+  width: auto;
+  height: 75px;
   filter: brightness(0) invert(1);
   opacity: .92;
-  margin-bottom: 8px
+  margin: 0 0 16px
 }
 
 .ftr h4 {
@@ -1481,6 +1547,25 @@ h3.in-view {
   letter-spacing: .04em
 }
 
+.ftr .info .ftr-company-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.ftr-company-heading > span {
+  white-space: nowrap;
+}
+
+.ftr-company-heading .ftr-social {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
 .ftr-flex-cert {
   display: flex;
   flex-direction: column;
@@ -1499,9 +1584,9 @@ h3.in-view {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 14px;
+  gap: 32px;
   flex-wrap: wrap;
-  margin-top: 8px;
+  margin-top: 24px;
   padding-top: 8px;
   /* border-top: 1px solid rgba(255, 255, 255, .12); */
   font-size: 12px;
@@ -1514,6 +1599,12 @@ h3.in-view {
 
 .ftr-bottom .lang span.on {
   color: #fff
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .ftr-grid {
+    gap: 16px;
+  }
 }
 
 /* prev/next */
@@ -1817,6 +1908,10 @@ h3.in-view {
     text-align: center;
   }
 
+  .home-product-actions {
+    justify-content: center;
+  }
+
   .pfeature-row .pfeature-video {
     order: 2;
   }
@@ -1957,23 +2052,19 @@ h3.in-view {
     gap: 28px;
   }
 
-  .ftr-grid-item {
+  .ftr-company {
     width: fit-content;
     margin: auto;
-    justify-self: center;
-  }
-
-  .ftr-info-head {
-    justify-content: center
-  }
-
-  .ftr-grid-item .info {
-    grid-template-columns: 1fr
   }
 
   .ftr-logo {
     text-align: center;
-    justify-self: center;
+  }
+
+  .ftr-actions {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
   }
 
   .ftr-flex-item {
@@ -1986,7 +2077,7 @@ h3.in-view {
     margin-top: 24px;
   }
 
-  .ftr li.ftr-social {
+  .ftr .ftr-social {
     justify-content: center
   }
 
@@ -2621,6 +2712,203 @@ a.qr-box:hover {
 .reviews-more {
   color: var(--link);
 }
+
+/* 首頁沿用 master 的評論樣式；商品頁保留既有分頁版面。 */
+/* ============ Google 評論 ============ */
+body[data-page="home"] .reviews-summary {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+}
+
+body[data-page="home"] .stars {
+  color: #e7a82b;
+  letter-spacing: 2px;
+}
+
+body[data-page="home"] .stars-off {
+  color: var(--line);
+}
+
+body[data-page="home"] .reviews-carousel {
+  display: block;
+  --card: min(560px, 78vw);
+  --card-h: 330px;
+  --shift: calc(var(--card) * .62);
+  position: relative;
+  /* 滿版：兩側卡片可以延伸到視窗邊緣，景深才看得出來 */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-bottom: 8px;
+}
+
+/* 100vw 含捲軸寬度，會多出一小段橫向捲動，這裡裁掉 */
+body[data-page="home"] #reviews {
+  overflow-x: clip;
+}
+
+/* 舞台：卡片全部疊在這裡。高度預設等於卡片高度，展開時由 JS 暫時撐高 */
+body[data-page="home"] .reviews-track {
+  display: block;
+  position: relative;
+  height: var(--card-h);
+  margin: 16px 0 28px;
+  perspective: 1200px;
+  touch-action: pan-y;
+  outline: none;
+  transition: height .3s ease;
+}
+
+body[data-page="home"] .rc-btn {
+  position: absolute;
+  top: calc(var(--card-h) / 2 + 16px);
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+}
+
+body[data-page="home"] .rc-prev { left: max(8px, calc(50% - var(--card) / 2 - 56px)); }
+body[data-page="home"] .rc-next { right: max(8px, calc(50% - var(--card) / 2 - 56px)); }
+
+@media (max-width: 720px) {
+  body[data-page="home"] .rc-btn { display: none; }
+}
+
+body[data-page="home"] .rc-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+body[data-page="home"] .rc-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+
+body[data-page="home"] .rc-dot.on {
+  background: var(--ink);
+}
+
+body[data-page="home"] .review {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  height: var(--card-h);
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--img-radius);
+  background: var(--bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .04), 0 12px 32px rgba(0, 0, 0, .08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 依與中間那張的距離左右錯開並逐級縮小、微幅轉向，兩側卡片被中間壓住 */
+  transform: translateX(calc(-50% + var(--off, 0) * var(--shift)))
+             rotateY(calc(var(--off, 0) * -8deg))
+             scale(calc(1 - var(--abs, 0) * .1));
+  transition: transform .5s cubic-bezier(.25, .8, .25, 1), opacity .4s ease, box-shadow .4s ease;
+  cursor: pointer;
+}
+
+body[data-page="home"] .review.is-active {
+  cursor: default;
+}
+
+body[data-page="home"] .review.open {
+  height: auto;
+  min-height: var(--card-h);
+}
+
+body[data-page="home"] .review.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 兩側卡片蓋一層淡白，拉出前後層次，同時讓重疊處的文字不會互相干擾 */
+body[data-page="home"] .review::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  opacity: calc(var(--abs, 0) * .45);
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="home"] .review { transition: none; }
+}
+
+body[data-page="home"] .review-head {
+  flex-wrap: nowrap;
+  overflow-wrap: normal;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+body[data-page="home"] .review-time {
+  font-size: 13px;
+  color: var(--mid-text);
+}
+
+body[data-page="home"] .review-text {
+  flex-shrink: 1;
+  overflow-wrap: normal;
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.8;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+body[data-page="home"] .review.open .review-text {
+  display: block;
+  overflow: visible;
+}
+
+body[data-page="home"] .review-more {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+body[data-page="home"] .review-more[hidden] {
+  display: none;
+}
+
+body[data-page="home"] .reviews-more {
+  color: var(--link);
+}
+
 
 /* ============================================================
    LINE 購買 CTA：所有 LINE 按鈕一律綠底白字，hover 變深綠

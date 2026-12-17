@@ -338,7 +338,7 @@ function sectionHeadHTML(title, big) {
 }
 
 /* ---- 合併頁內文 ---- */
-function detailHTML(products) {
+function detailHTML(products, next) {
   return '<section class="sec tight vs-intro"><div class="wrap">'
     + '<div class="crumb"><a href="/">首頁</a> / <a href="/products">產品</a> / ' + PAGE_NAME + '</div>'
     + '</div></section>'
@@ -353,12 +353,13 @@ function detailHTML(products) {
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'
+    + '<a href="' + next.path + '" class="pn-i" style="text-align:right"><div class="eyebrow">下一個商品 →</div><div class="nm">' + next.name + '</div></a>'
     + '</div></div></section>';
 }
 
 
 /* ---- 整頁 ---- */
-function pageHTML(products) {
+function pageHTML(products, next) {
   const title = '沛素宅養顏 V+S 胜肽賦活精華｜精萃蜂胜肽・外泌體｜沛素 per-sulii';
   const url = PAGE_URL;
   const ogImage = DEFAULT_OG_IMAGE;
@@ -491,7 +492,7 @@ function pageHTML(products) {
   <div id="site-header"></div>
 
   <!-- 本頁由 scripts/build-pages.mjs 依 content/products.json 產生，請勿直接編輯 -->
-  <main id="product-detail">${detailHTML(products)}</main>
+  <main id="product-detail">${detailHTML(products, next)}</main>
 
   <div id="site-footer"></div>
 
@@ -501,6 +502,23 @@ function pageHTML(products) {
 
 </html>
 `;
+}
+
+/* ---- 商品頁底部「下一個商品」的輪替順序 ----
+   與 /products 的商品卡順序相同：V、S 單獨頁（依 CMS 順序）→ V+S 組合 → 胺立曼，最後一個接回第一個。
+   名稱與 products.html 卡片標題一致。path 是 null 的商品還沒有頁面，輪替時跳過；
+   胺立曼的介紹頁做好後，把 path 填上（例如 '/products/anymen-soothing-mist'）就會自動加入。 */
+function productNav(products) {
+  return products.map((p) => ({ path: singlePathOf(p), name: p.en + ' ' + p.name })).concat([
+    { path: PAGE_PATH, name: '沛素 V+S雙精華組' },
+    { path: null, name: '沛素 胺立曼舒緩噴霧' }
+  ]);
+}
+function nextOf(nav, path) {
+  const live = nav.filter((n) => n.path);
+  const i = live.findIndex((n) => n.path === path);
+  if (i < 0) throw new Error('商品輪替順序裡找不到 ' + path);
+  return live[(i + 1) % live.length];
 }
 
 /* ---- sitemap ---- */
@@ -577,13 +595,13 @@ for (const p of products) {
 mkdirSync(OUT_DIR, { recursive: true });
 
 const pageProducts = ordered(products);
-writeFileSync(join(OUT_DIR, PAGE_SLUG + '.html'), pageHTML(pageProducts));
+const nav = productNav(products);
+writeFileSync(join(OUT_DIR, PAGE_SLUG + '.html'), pageHTML(pageProducts, nextOf(nav, PAGE_PATH)));
 console.log('  ✓ products/' + PAGE_SLUG + '.html  →  ' + PAGE_PATH + '（' + pageProducts.map((p) => p.en).join('、') + '）');
 
-/* V、S 單獨商品頁（頁尾的「下一個商品」依 CMS 順序輪流） */
-products.forEach((p, i) => {
-  const next = products[(i + 1) % products.length];
-  writeFileSync(join(OUT_DIR, slugOf(p) + '.html'), singleProductPageHTML(p, next));
+/* V、S 單獨商品頁（頁尾的「下一個商品」見 productNav） */
+products.forEach((p) => {
+  writeFileSync(join(OUT_DIR, slugOf(p) + '.html'), singleProductPageHTML(p, nextOf(nav, singlePathOf(p))));
   console.log('  ✓ products/' + slugOf(p) + '.html  →  ' + singlePathOf(p));
 });
 

@@ -258,11 +258,11 @@ function detailHTML(p, next) {
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'
-    + '<a href="' + pathOf(next) + '" class="pn-i" style="text-align:right"><div class="eyebrow">下一個商品 →</div><div class="nm">' + next.en + ' ' + next.name + '</div></a>'
+    + '<a href="' + next.path + '" class="pn-i" style="text-align:right"><div class="eyebrow">下一個商品 →</div><div class="nm">' + next.name + '</div></a>'
     + '</div></div></section>';
 }
 
-/* ---- 整頁（單獨商品頁） ---- */
+/* ---- 整頁（單獨商品頁）。next 是頁尾「下一個商品」：{ path, name }，輪替順序由 build-pages.mjs 的 productNav() 決定 ---- */
 export function singleProductPageHTML(p, next) {
   const TITLES = {
     'V-essence': '蜂胜肽精華 V-essence｜淡化細紋・緊緻彈潤｜沛素 per-sulii',

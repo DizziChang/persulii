@@ -149,7 +149,7 @@ function reviewsHTML() {
 /* ---- 圖片：填入路徑（例如 '/images/vs-gallery-1.webp'）就會顯示圖片，留空字串則顯示預留框 ----
    ratio 是預留框比例（寬/高），換上圖片後圖片以 cover 填滿同一比例 */
 const IMG = {
-  banner: '',                    /* 頁首 hero banner，與 V、S 單獨頁的 banner 同尺寸（1920x1000，滿版） */
+  banner: 'images/pbanner-VS.webp', /* 頁首 hero banner，與 V、S 單獨頁的 banner 同尺寸（1920x1000，滿版） */
   gallery: [                     /* 商品圖模組：第一張為 1:1 主圖，其餘為縮圖 */
     { src: '/images/product-vs-01.webp', alt: '沛素 V+S 商品介紹圖 1' },
     { src: '/images/product-vs-02.webp', alt: '沛素 V+S 商品介紹圖 2' },

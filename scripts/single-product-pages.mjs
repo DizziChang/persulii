@@ -58,8 +58,10 @@ export function purchaseOffers(products) {
   return [...offers.values()];
 }
 
-function purchaseSectionHTML(p) {
-  const rows = purchaseOffers([p]).map((bundle) => '<tr><th scope="row">' + attr(bundle.name)
+/* 購買方式表格。V+S 組合頁（build-pages.mjs）也用這個函式，列出全部組合；
+   offers 是要列的組合（順序即表格順序），code 用於 GA4 的 data-cta 辨識碼 */
+export function purchaseSectionHTML(offers, code) {
+  const rows = offers.map((bundle) => '<tr><th scope="row">' + attr(bundle.name)
     + '</th><td>' + attr(bundle.contents) + '</td><td class="product-purchase-amount">NT$ '
     + attr(bundle.price) + '／組</td></tr>').join('');
   return '<section class="sec tight product-purchase" id="purchase" aria-labelledby="purchase-title"><div class="wrap">'
@@ -69,7 +71,7 @@ function purchaseSectionHTML(p) {
     + '<thead><tr><th scope="col">商品組合</th><th scope="col">組合內容</th><th scope="col">每組售價</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table>'
     + '<div class="product-purchase-actions mt24"><a class="btn solid" href="' + attr(seller.social.line)
-    + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(p.code)
+    + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(code)
     + '" data-cta-loc="product_purchase">LINE 洽詢訂購</a>'
     + '<a class="tlink" href="/returns">退貨政策</a></div></div></section>';
 }
@@ -254,7 +256,7 @@ function detailHTML(p, next) {
     + '' /* TODO: 暫時隱藏「規格與認證」區塊 */
     + bottleSection
     + sellerSectionHTML()
-    + purchaseSectionHTML(p)
+    + purchaseSectionHTML(purchaseOffers([p]), p.code)
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'

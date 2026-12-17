@@ -30,7 +30,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFooters } from './site-footer.mjs';
 import {
-  singleProductPageHTML, purchaseOffers, productVideo, VIDEO_PUBLISHED,
+  singleProductPageHTML, purchaseOffers, purchaseSectionHTML, productVideo, VIDEO_PUBLISHED,
   pathOf as singlePathOf
 } from './single-product-pages.mjs';
 
@@ -324,12 +324,11 @@ function faqHTML() {
 }
 
 /* ---- 購買方式 ---- */
-function purchaseHTML() {
-  return sectionHeadHTML('購買方式')
-    + '<section class="sec tight"><div class="wrap">'
-    + '<p class="body">近來網路購物詐騙猖獗，沛素不使用任何電商通路，請洽官方 LINE 客服購買。</p>'
-    + '<div class="mt24">' + lineCtaHTML('P02', '官方 LINE 客服購買', '我想購買沛素精華', 'solid', 'product_purchase') + '</div>'
-    + '</div></section>';
+/* 購買方式：與 V、S 單獨頁同一個版型（single-product-pages.mjs 的 purchaseSectionHTML），
+   列出全部組合（V+S、V+V、S+S），售價取自 content/products.json 的 homeBundles。
+   products 已依 V、S 排序，所以表格順序是 V+S → V+V → S+S */
+function purchaseHTML(products) {
+  return purchaseSectionHTML(purchaseOffers(products), 'VS');
 }
 
 /* ---- 段落標題：上方留白、標題下一條細分隔線 ---- */
@@ -362,7 +361,7 @@ function detailHTML(products, next) {
     + faqHTML()
     + reviewsHTML()
     + productInfoHTML(products)
-    + purchaseHTML()
+    + purchaseHTML(products)
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'

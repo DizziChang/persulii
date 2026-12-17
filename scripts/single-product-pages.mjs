@@ -76,8 +76,8 @@ export function purchaseSectionHTML(offers, code) {
     + '<a class="tlink" href="/returns">退貨政策</a></div></div></section>';
 }
 
-/* 與全站靜態頁尾使用同一份已驗證的賣家資料。 */
-function sellerSectionHTML() {
+/* 與全站靜態頁尾使用同一份已驗證的賣家資料。V+S 組合頁（build-pages.mjs）也用這個函式。 */
+export function sellerSectionHTML() {
   const rows = [
     ['公司名稱', attr(seller.company)],
     ['統一編號', attr(seller.tax_id)],

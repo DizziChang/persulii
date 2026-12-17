@@ -254,9 +254,9 @@ function detailHTML(p, next) {
     + audienceUsageSection
     + reminderSection
     + '' /* TODO: 暫時隱藏「規格與認證」區塊 */
+    + purchaseSectionHTML(purchaseOffers([p]), p.code) /* 購買方式放在產品資訊之上 */
     + bottleSection
     + sellerSectionHTML()
-    + purchaseSectionHTML(purchaseOffers([p]), p.code)
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'

@@ -142,7 +142,7 @@ function reviewsHTML() {
 /* ============================================================
    2026-12-03 改版：頁面文案依「沛素宅養顏 V+S 胜肽賦活精華」新版文案，
    段落順序：商品簡介 → 產品特色摘要 → 商品介紹 → 使用方式 → 適用膚質 → 常見問答
-             → 使用回饋 → 產品說明 → 購買方式
+             → 使用回饋 → 購買方式 → 產品說明
    文案寫死在這裡（非 CMS 欄位）；產品說明的品名／容量／成分仍讀 content/products.json。
    ============================================================ */
 
@@ -360,8 +360,8 @@ function detailHTML(products, next) {
     + skinHTML()
     + faqHTML()
     + reviewsHTML()
+    + purchaseHTML(products) /* 購買方式放在產品說明之上 */
     + productInfoHTML(products)
-    + purchaseHTML(products)
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'

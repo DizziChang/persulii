@@ -157,7 +157,7 @@ const IMG = {
     { src: '/images/product-vs-04.webp', alt: '沛素 V+S 商品介紹圖 4' },
     { src: '/images/product-vs-05.webp', alt: '沛素 V+S 商品介紹圖 5' }
   ],
-  steps: '',                     /* 宅養顏三步驟（放在三步驟標題上方），16:9 */
+  steps: 'images/VS-ingredients.webp', /* 宅養顏三步驟（放在三步驟標題上方），16:9 */
   brand: '',                     /* 把保養做簡單（品牌理念），16:9 */
   usage: '',                     /* 使用方式示意（放在步驟下方），7:3 */
 };

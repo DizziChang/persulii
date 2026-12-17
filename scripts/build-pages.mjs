@@ -149,6 +149,7 @@ function reviewsHTML() {
 /* ---- 圖片：填入路徑（例如 '/images/vs-gallery-1.webp'）就會顯示圖片，留空字串則顯示預留框 ----
    ratio 是預留框比例（寬/高），換上圖片後圖片以 cover 填滿同一比例 */
 const IMG = {
+  banner: '',                    /* 頁首 hero banner，與 V、S 單獨頁的 banner 同尺寸（1920x1000，滿版） */
   gallery: [                     /* 商品圖模組：第一張為 1:1 主圖，其餘為縮圖 */
     { src: '/images/product-vs-01.webp', alt: '沛素 V+S 商品介紹圖 1' },
     { src: '/images/product-vs-02.webp', alt: '沛素 V+S 商品介紹圖 2' },
@@ -337,11 +338,23 @@ function sectionHeadHTML(title, big) {
   return '<div class="wrap vs-sechead"><h2 class="vs-sechead-t' + (big ? ' big' : '') + '">' + title + '</h2></div>';
 }
 
+/* ---- 頁首 hero banner：版型同 V、S 單獨頁（.pbanner-wrap／.pbanner，滿版、1920:1000）。
+   IMG.banner 留空時顯示同尺寸的預留框 ---- */
+function bannerHTML() {
+  const alt = '沛素宅養顏 V+S 胜肽賦活精華';
+  return '<div class="pbanner-wrap">'
+    + (IMG.banner
+      ? '<img class="pbanner" src="' + attr(asset(IMG.banner)) + '" alt="' + alt + '">'
+      : '<div class="pbanner vs-ph" style="aspect-ratio:1920 / 1000;background:var(--paper)" role="img" aria-label="' + alt + '（圖片準備中）">'
+        + '<span class="vs-ph-t">Hero Banner<br><small>圖片預留 1920:1000</small></span></div>')
+    + '</div>';
+}
+
 /* ---- 合併頁內文 ---- */
 function detailHTML(products, next) {
-  return '<section class="sec tight vs-intro"><div class="wrap">'
-    + '<div class="crumb"><a href="/">首頁</a> / <a href="/products">產品</a> / ' + PAGE_NAME + '</div>'
-    + '</div></section>'
+  /* 麵包屑與 banner 的結構同 V、S 單獨頁，兩種頁面的頁首位置一致 */
+  return '<div class="wrap"><div class="crumb"><a href="/">首頁</a> / <a href="/products">產品</a> / ' + PAGE_NAME + '</div></div>'
+    + bannerHTML()
     + overviewHTML()
     + introHTML()
     + usageHTML()

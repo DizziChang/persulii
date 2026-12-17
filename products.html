@@ -67,7 +67,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/css/main.css?v=f405e37008">
+  <link rel="stylesheet" href="/css/main.css?v=cf992e98fb">
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -100,6 +100,14 @@
         <div class="crumb"><a href="/">首頁</a> / 所有商品</div>
         <div class="eyebrow mt16">Products</div>
         <h1 class="h2 mt16">所有商品</h1>
+      </div>
+    </section>
+
+    <!-- 單獨商品介紹：V、S 兩支精華液各一張卡片，連到各自的單獨商品頁。
+         卡片內容由 scripts/prerender-pages.mjs 依 content/products.json 預渲染。 -->
+    <section class="sec">
+      <div class="wrap">
+        <div class="grid g2" id="product-list"><!--prerender:product-list--><a href="/products/s-essence" class="pcard"><div class="media product"><img class="media-img" src="/images/pcard_S.webp" alt="S-essence 外泌體多胜肽養護精華" loading="lazy"><div class="media-hover"><img src="/images/S04.webp" alt="S-essence 外泌體多胜肽養護精華 特寫" loading="lazy"></div><div class="media-cap"><span class="media-cap-t">沛素-S</span><span class="media-cap-d">外泌體細緻膚質</span></div></div><h3 class="h3 mt24">S-essence 外泌體多胜肽養護精華</h3><p class="body mt8">柔潤、透亮肌膚、細緻毛孔</p><div class="mt16"><span class="btn ghost">我要細緻肌膚 →</span></div></a><a href="/products/v-essence" class="pcard"><div class="media product"><img class="media-img" src="/images/pcard_V.webp" alt="V-essence 精萃蜂胜肽PLUS精華" loading="lazy"><div class="media-hover"><img src="/images/V01.webp" alt="V-essence 精萃蜂胜肽PLUS精華 特寫" loading="lazy"></div><div class="media-cap"><span class="media-cap-t">沛素-V</span><span class="media-cap-d">蜂胜肽緊緻撫紋</span></div></div><h3 class="h3 mt24">V-essence 精萃蜂胜肽PLUS精華</h3><p class="body mt8">專為淡化肌膚紋路設計配方</p><div class="mt16"><span class="btn ghost">我要淡化細紋 →</span></div></a><!--/prerender:product-list--></div>
       </div>
     </section>
 
@@ -197,7 +205,7 @@
 </div>
 
   <script src="/js/components.js?v=c895826f86"></script>
-  <script src="/js/main.js?v=38ef7cd8ee"></script>
+  <script src="/js/main.js?v=e7f2a74564"></script>
 </body>
 
 </html>

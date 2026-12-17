@@ -31,7 +31,7 @@ const ldScript = (id, data) => '<script type="application/ld+json" id="' + id + 
   + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>';
 
 /* ---- 產品卡（與 js/main.js 的 productCardHTML／homeProductRowHTML 同版型） ---- */
-const productPath = () => '/products/vs-essences';
+const productPath = (p) => '/products/' + String(p.id).toLowerCase();
 const HOME_CTA = { 'V-essence': '我要淡化細紋 →', 'S-essence': '我要細緻肌膚 →' };
 const ROW_CLASS = { 'V-essence': 'pfeature-row-v', 'S-essence': 'pfeature-row-s' };
 
@@ -127,7 +127,10 @@ edit('index.html', (h) => {
   return fill(h, 'home-ld', ldScript('ld-org', { '@context': 'https://schema.org', '@graph': [org, website] }), 'index.html');
 });
 
-/* 產品總覽（products.html）：改成手寫的商品卡片，不再預渲染產品清單 */
+/* 產品總覽（products.html）：上方 V、S 單獨介紹卡由這裡預渲染；
+   下方 V+S 組合與胺立曼的卡片（#bundles）是手寫的，不在這裡產生 */
+edit('products.html', (h) => fill(h, 'product-list',
+  products.map((p) => cardHTML(p, p.img, HOME_CTA[p.id])).join(''), 'products.html'));
 
 /* 關於 */
 const about = json('about-sections.json');

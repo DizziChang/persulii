@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://persulii.com.tw/</loc>
     <lastmod>2026-12-14</lastmod>
@@ -27,5 +28,27 @@
   <url>
     <loc>https://persulii.com.tw/products/vs-essences</loc>
     <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://persulii.com.tw/products/s-essence</loc>
+    <lastmod>2026-12-14</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://persulii.com.tw/images/video-s-poster.webp</video:thumbnail_loc>
+      <video:title>S-essence 外泌體多胜肽養護精華 介紹影片</video:title>
+      <video:description>S-essence 外泌體多胜肽養護精華介紹影片。柔潤、透亮肌膚、細緻毛孔 使用訊聯人體來源外泌體，細緻毛孔、舒緩乾燥，維持肌膚屏障，使肌膚柔嫩透亮、水潤細緻，維持肌膚健康光采。</video:description>
+      <video:player_loc>https://www.youtube.com/embed/x2illOn4Tpc</video:player_loc>
+      <video:publication_date>2026-08-01T00:00:00+08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://persulii.com.tw/products/v-essence</loc>
+    <lastmod>2026-12-14</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://persulii.com.tw/images/video-v-poster.webp</video:thumbnail_loc>
+      <video:title>V-essence 精萃蜂胜肽PLUS精華 介紹影片</video:title>
+      <video:description>V-essence 精萃蜂胜肽PLUS精華介紹影片。專為淡化肌膚紋路設計配方 精萃蜂胜肽與仿蛇毒二胜肽，淡化肌膚紋路，使肌膚緊緻彈潤。輔以維生素B3、玻尿酸與胺基酸，提亮膚色、改善暗沉，柔嫩保濕，對抗肌膚老化。</video:description>
+      <video:player_loc>https://www.youtube.com/embed/fHU3fPWBnUY</video:player_loc>
+      <video:publication_date>2026-08-01T00:00:00+08:00</video:publication_date>
+    </video:video>
   </url>
 </urlset>

@@ -86,14 +86,8 @@
       "banner": "images/pbanner-S.webp",
       "homeDescription": "養出肌膚自然透亮\n訊聯人體外泌體＋小分子多胜肽\n肌膚修護能量\n細緻毛孔、透亮肌膚、柔潤膚觸",
       "homeBundles": [
-        {
-          "name": "沛素V+S精華組",
-          "price": "6,800"
-        },
-        {
-          "name": "沛素S+S精華組",
-          "price": "5,568"
-        }
+        { "name": "沛素V+S精華組", "contents": "V 精華 35ml × 1 瓶＋S 精華 35ml × 1 瓶", "price": "6,800" },
+        { "name": "沛素S+S精華組", "contents": "S 精華 35ml × 2 瓶", "price": "5,568" }
       ]
     },
     {
@@ -193,14 +187,8 @@
       "banner": "images/pbanner-V.webp",
       "homeDescription": "專為淡化肌膚紋路打造\n蜂胜肽x小分子多胜肽\n三重肌膚保護成分\n肌膚修護成分 β-葡聚醣",
       "homeBundles": [
-        {
-          "name": "沛素V+S精華組",
-          "price": "6,800"
-        },
-        {
-          "name": "沛素V+V精華組",
-          "price": "7,888"
-        }
+        { "name": "沛素V+S精華組", "contents": "V 精華 35ml × 1 瓶＋S 精華 35ml × 1 瓶", "price": "6,800" },
+        { "name": "沛素V+V精華組", "contents": "V 精華 35ml × 2 瓶", "price": "7,888" }
       ]
     }
   ]

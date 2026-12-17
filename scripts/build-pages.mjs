@@ -2,10 +2,12 @@
 /* ============================================================
    build-pages.mjs — 產品實體頁與 sitemap 產生器
 
-   讀 content/products.json，所有產品合併輸出成一個實體 HTML（2026-11-28 起）：
-     content/products.json  →  products/vs-essences.html  →  /products/vs-essences
-   每款產品是頁內一段（2026-12-01 起不設頁內錨點，站內連結一律指向整頁）。
-   舊網址 /products/v-essence、/products/s-essence 由 worker/index.js 301 轉到本頁。
+   讀 content/products.json，輸出三個實體 HTML：
+     V+S 組合銷售頁（版型在本檔）：
+       content/products.json  →  products/vs-essences.html  →  /products/vs-essences
+     V、S 單獨商品頁（版型在 scripts/single-product-pages.mjs）：
+       content/products.json  →  products/v-essence.html    →  /products/v-essence
+                                 products/s-essence.html    →  /products/s-essence
 
    為什麼要在建置時產生，而不是像以前一樣用 product.html?id= 由 JS 渲染：
      1. 每頁有自己的 title / description / canonical / OG，原始 HTML 就帶著，
@@ -27,6 +29,10 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFooters } from './site-footer.mjs';
+import {
+  singleProductPageHTML, purchaseOffers, productVideo, VIDEO_PUBLISHED,
+  pathOf as singlePathOf
+} from './single-product-pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'products');
@@ -36,7 +42,7 @@ const SITE_NAME = 'per-sulii 沛素';
 const GA_ID = 'G-LZB61GG4PM';
 const DEFAULT_OG_IMAGE = SITE_URL + '/images/hbanner-homebeauty.webp';
 
-/* 合併後的產品介紹頁 */
+/* V+S 組合銷售頁 */
 const PAGE_SLUG = 'vs-essences';
 const PAGE_PATH = '/products/' + PAGE_SLUG;
 const PAGE_URL = SITE_URL + PAGE_PATH;
@@ -44,7 +50,7 @@ const PAGE_NAME = 'V+S 胜肽賦活精華';      /* 麵包屑、結構化資料�
 const PAGE_HEADING = '沛素宅養顏 V+S 胜肽賦活精華'; /* 頁面大標題（H1） */
 /* 產品代稱（檢查 CMS id 是否重複用）。CMS 的 id 大小寫不拘，一律轉小寫 */
 const slugOf = (p) => String(p.id).toLowerCase();
-/* 所有產品都連到同一頁，不帶錨點 */
+/* 本頁的結構化資料一律指向本頁網址（單獨商品頁的網址見 single-product-pages.mjs） */
 const pathOf = () => PAGE_PATH;
 /* 頁內排列：V 在前、S 在後（與「V+S」的說法一致），CMS 新增的其他產品接在後面 */
 const ORDER = ['V-essence', 'S-essence'];
@@ -516,16 +522,34 @@ function lastmodOf(files) {
   } catch { return null; }
 }
 
+/* video 擴充的子標籤有固定順序，對調會驗證失敗。attr() 逸出的字元
+   （& < > "）對 XML 文字節點也夠用，不另外寫一份逸出函式。 */
+function videoXML(v) {
+  if (!v) return '';
+  return '    <video:video>\n'
+    + '      <video:thumbnail_loc>' + attr(v.thumbnail) + '</video:thumbnail_loc>\n'
+    + '      <video:title>' + attr(v.title) + '</video:title>\n'
+    + '      <video:description>' + attr(v.description) + '</video:description>\n'
+    + (v.contentUrl ? '      <video:content_loc>' + attr(v.contentUrl) + '</video:content_loc>\n' : '')
+    + (v.playerUrl ? '      <video:player_loc>' + attr(v.playerUrl) + '</video:player_loc>\n' : '')
+    + '      <video:publication_date>' + VIDEO_PUBLISHED + '</video:publication_date>\n'
+    + '    </video:video>\n';
+}
+
 function sitemapXML(products) {
-  /* /products 原本掛一支綜合介紹影片，2026-11-28 從頁面拿掉，sitemap 也不再宣告 */
+  /* /products 原本掛一支綜合介紹影片，2026-11-28 從頁面拿掉，sitemap 也不再宣告。
+     單獨商品頁嵌的 YouTube 影片照舊用 video 擴充宣告 */
   const entries = STATIC_PAGES.concat(
-    [{ path: PAGE_PATH, files: ['products/' + PAGE_SLUG + '.html', 'content/products.json'] }]
+    [{ path: PAGE_PATH, files: ['products/' + PAGE_SLUG + '.html', 'content/products.json'] }],
+    products.map((p) => ({ path: singlePathOf(p), files: ['products/' + slugOf(p) + '.html', 'content/products.json'], video: productVideo(p) }))
   );
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
-    + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+    + '        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
     + entries.map((e) => '  <url>\n'
       + '    <loc>' + SITE_URL + e.path + '</loc>\n'
       + (lastmodOf(e.files) ? '    <lastmod>' + lastmodOf(e.files) + '</lastmod>\n' : '')
+      + videoXML(e.video)
       + '  </url>\n').join('')
     + '</urlset>\n';
 }
@@ -537,7 +561,10 @@ if (!products.length) {
   process.exit(1);
 }
 
-const seen = new Set();
+/* 組合名稱、內容與售價缺漏或同名不一致時中止建置（單獨商品頁的購買方式表格用） */
+purchaseOffers(products);
+
+const seen = new Set([PAGE_SLUG]);
 for (const p of products) {
   const slug = slugOf(p);
   if (seen.has(slug)) {
@@ -553,16 +580,22 @@ const pageProducts = ordered(products);
 writeFileSync(join(OUT_DIR, PAGE_SLUG + '.html'), pageHTML(pageProducts));
 console.log('  ✓ products/' + PAGE_SLUG + '.html  →  ' + PAGE_PATH + '（' + pageProducts.map((p) => p.en).join('、') + '）');
 
-/* 拆頁時代的 v-essence.html／s-essence.html 與 CMS 刪掉的產品頁，殘留會繼續被 Google 收錄，一併清掉
-   （舊網址的 301 轉址在 worker/index.js 與 _redirects） */
+/* V、S 單獨商品頁（頁尾的「下一個商品」依 CMS 順序輪流） */
+products.forEach((p, i) => {
+  const next = products[(i + 1) % products.length];
+  writeFileSync(join(OUT_DIR, slugOf(p) + '.html'), singleProductPageHTML(p, next));
+  console.log('  ✓ products/' + slugOf(p) + '.html  →  ' + singlePathOf(p));
+});
+
+/* CMS 刪掉產品後，殘留的舊頁面會繼續被 Google 收錄，一併清掉 */
 for (const name of readdirSync(OUT_DIR)) {
-  if (!name.endsWith('.html') || name === PAGE_SLUG + '.html') continue;
+  if (!name.endsWith('.html') || seen.has(name.slice(0, -5))) continue;
   rmSync(join(OUT_DIR, name));
-  console.log('  ✗ 移除舊產品頁 products/' + name);
+  console.log('  ✗ 移除已不存在的產品頁 products/' + name);
 }
 
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemapXML(products));
-console.log('  ✓ sitemap.xml（' + (STATIC_PAGES.length + 1) + ' 筆）');
+console.log('  ✓ sitemap.xml（' + (STATIC_PAGES.length + 1 + products.length) + ' 筆）');
 
 /* 預渲染首頁／產品總覽／關於／FAQ 的內文（見 prerender-pages.mjs） */
 await import('./prerender-pages.mjs');

@@ -108,34 +108,26 @@ h3 {
   font-family: var(--sans)
 }
 
-/* 標題捲動載入動畫：進入視窗前隱藏並右移，進入時由右至左滑入淡入 */
-h1,
-h2,
-h3 {
-  opacity: 0;
-  transform: translateX(28px);
-  transition: opacity .8s cubic-bezier(.16, .84, .44, 1), transform .8s cubic-bezier(.16, .84, .44, 1)
-}
-
+/* 內容預設可見；JS 只在進入視窗時播放動畫，停用或載入失敗也能閱讀。 */
 h1.in-view,
 h2.in-view,
 h3.in-view {
-  opacity: 1;
-  transform: translateX(0)
+  animation: title-reveal .8s cubic-bezier(.16, .84, .44, 1)
 }
 
-/* 產品卡片捲動載入動畫：進入視窗前隱藏並下移，進入時由下往上浮升淡入 */
-.pfeature-row,
-.pcard {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity .8s cubic-bezier(.16, .84, .44, 1), transform .8s cubic-bezier(.16, .84, .44, 1)
+@keyframes title-reveal {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .pfeature-row.in-view,
 .pcard.in-view {
-  opacity: 1;
-  transform: translateY(0)
+  animation: card-reveal .8s cubic-bezier(.16, .84, .44, 1)
+}
+
+@keyframes card-reveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,7 +139,8 @@ h3.in-view {
   .pcard {
     opacity: 1;
     transform: none;
-    transition: none
+    transition: none;
+    animation: none
   }
 }
 
@@ -953,6 +946,79 @@ h3.in-view {
   background: var(--bg2);
   border-color: var(--bg2);
   color: #000;
+}
+
+/* 商品頁購買方式與售價直接顯示，不依賴 JavaScript。 */
+.product-purchase {
+  background: var(--bg2);
+}
+
+.product-purchase h2,
+.product-seller h2 {
+  animation: none;
+}
+
+.product-purchase,
+.product-seller {
+  scroll-margin-top: 110px;
+}
+
+.product-seller td {
+  overflow-wrap: anywhere;
+}
+
+.product-purchase-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  color: var(--ink);
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1.7;
+}
+
+.product-purchase-table th,
+.product-purchase-table td {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.product-purchase-table thead th {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.product-purchase-table tbody th {
+  width: 27%;
+  font-weight: 500;
+}
+
+.product-purchase-table .product-purchase-amount {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.product-purchase-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+@media (max-width: 560px) {
+  .product-purchase-table th,
+  .product-purchase-table td {
+    padding: 14px 5px;
+  }
+
+  .product-purchase-table tbody th {
+    width: 28%;
+  }
+
+  .product-purchase-table .product-purchase-amount {
+    white-space: normal;
+  }
 }
 
 .pfeature-row-v {
@@ -2909,6 +2975,32 @@ body[data-page="home"] .reviews-more {
   color: var(--link);
 }
 
+
+/* LINE 按鈕統一附上圖示，CMS 動態新增的通路按鈕也會自動套用。
+   既有內嵌 .line-ico 的按鈕沿用原圖示，避免重複。 */
+a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+}
+
+a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"]):not(:has(.line-ico))::before,
+.ftr-line-service > span::before {
+  content: '';
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: url('/images/icon/line.svg') center / contain no-repeat;
+  mask: url('/images/icon/line.svg') center / contain no-repeat;
+}
+
+.ftr-line-service > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+}
 
 /* ============================================================
    LINE 購買 CTA：所有 LINE 按鈕一律綠底白字，hover 變深綠

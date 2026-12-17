@@ -32,7 +32,14 @@ function resolveFile(urlPath) {
 }
 
 http.createServer((req, res) => {
-  const urlPath = decodeURIComponent(req.url.split('?')[0]);
+  const [rawPath, query] = req.url.split('?');
+  const urlPath = decodeURIComponent(rawPath);
+  /* 正式環境會把 /about/ 這類結尾斜線轉到 /about，本機照做 */
+  if (urlPath.length > 1 && urlPath.endsWith('/')) {
+    res.writeHead(301, { Location: rawPath.replace(/\/+$/, '') + (query ? '?' + query : '') });
+    res.end();
+    return;
+  }
   const filePath = resolveFile(urlPath);
   if (!filePath.startsWith(root)) { res.writeHead(403); res.end(); return; }
   fs.readFile(filePath, (err, data) => {

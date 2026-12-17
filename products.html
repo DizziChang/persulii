@@ -115,8 +115,12 @@
          改價格或商品時直接改這段。按鈕辨識碼 VS02／AM02（02 = 準備購買），
          GA4 line_click 的 link_location 為 products_bundle。 -->
     <style>
-      @media (min-width:641px){.bundle-grid-2{grid-template-columns:repeat(2,1fr);max-width:880px;margin-inline:auto}}
-      .bundle-grid-2 .bundle-card{border:none}
+      /* 寬度與間距跟上方 V、S 介紹卡（.grid.g2）一致 */
+      .bundle-grid-2{gap:clamp(20px,1vw,44px)}
+      @media (min-width:641px){.bundle-grid-2{grid-template-columns:repeat(2,1fr)}}
+      .bundle-grid-2 .bundle-card{border:none;padding:12px 12px 24px}
+      .bundle-grid-2 .bundle-media{border-radius:var(--img-radius);overflow:hidden}
+      .bundle-grid-2 .bundle-body{padding:24px 0 0}
       .bundle-actions{display:flex;gap:12px;margin-top:16px}
       .bundle-card .bundle-actions .btn{flex:1;margin-top:0;width:auto;padding:12px 8px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
       .bundle-card .bundle-actions .btn.line-cta{background:var(--ink);border-color:var(--ink);color:#fff}

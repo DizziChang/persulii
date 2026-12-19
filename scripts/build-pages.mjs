@@ -47,7 +47,7 @@ const PAGE_SLUG = 'vs-essences';
 const PAGE_PATH = '/products/' + PAGE_SLUG;
 const PAGE_URL = SITE_URL + PAGE_PATH;
 const PAGE_NAME = 'V+S 胜肽賦活精華';      /* 麵包屑、結構化資料用 */
-const PAGE_HEADING = '沛素宅養顏 V+S 胜肽賦活精華'; /* 頁面大標題（H1） */
+const PAGE_HEADING = '沛素 V+S 胜肽賦活精華'; /* 頁面大標題（H1） */
 /* 產品代稱（檢查 CMS id 是否重複用）。CMS 的 id 大小寫不拘，一律轉小寫 */
 const slugOf = (p) => String(p.id).toLowerCase();
 /* 本頁的結構化資料一律指向本頁網址（單獨商品頁的網址見 single-product-pages.mjs） */
@@ -240,7 +240,7 @@ const INGREDIENTS = [
   ['沛素Ｓ精華｜外泌體', '修護肌膚，柔嫩、彈潤膚質（使用訊聯人體外泌體）'],
   ['菸鹼醯胺', '強化肌膚屏障，改善粗大毛孔、膚色不均'],
   ['三種肌膚屏障保護成分', '對抗乾燥、氧化、紫外線等日常傷害'],
-  ['醫療級修復成分', '醣基海藻糖、β-葡聚醣']
+  ['醫級敷料成分', '醣基海藻糖、β-葡聚醣']
 ];
 
 /* ---- 商品介紹：國際級專家科研＋品牌理念 ---- */
@@ -254,10 +254,57 @@ const CARE_POINTS = [
   ['強化肌膚屏障，抗氧化、紫外線傷害', '微小分子肌膚保護成分對抗乾燥、氧化、紫外線；β-葡聚醣降低紫外線對皮膚的氧化傷害'],
   ['質地輕盈水潤，保濕不粘膩', '微小分子成分，質地親膚、容易吸收，保濕不黏膩']
 ];
+/* ---- 商品介紹前兩張：圖上疊文字（文字用 HTML，不燒進圖裡）----
+   底圖是去掉文字的版本（檔名結尾 _），文字位置對照同名不帶 _ 的設計稿。
+   x / y 是文字中心點在圖上的位置（%），fs 是字級（圖寬的 %，CSS 用 cqw 換算），
+   所以任何螢幕寬度下文字都跟著圖等比縮放、位置不變。
+   a: 'l' 以 x 為左緣、'r' 以 x 為右緣，省略則以 x 為中心。 */
+const POSTERS = [
+  {
+    cls: 'vs-poster-hero',
+    src: 'images/VS-hero-image_.webp', w: 1024, h: 1585,
+    alt: '沛素 V 精華與 S 精華瓶身，由日本田邊製藥前研發課長與美國諾華製藥前製程研發部長領導研發',
+    items: [
+      { tag: 'p', cls: 'vsp-kicker', x: 50.1, y: 8.03, fs: 5.8, t: '科研底蘊<span class="vsp-gap"></span>素顏底氣' },
+      { tag: 'span', cls: 'vsp-rule', x: 50.0, y: 11.75 },
+      { tag: 'h3', cls: 'vsp-title', x: 49.4, y: 16.32, fs: 7.45, t: '沛素V+S胜肽賦活精華' },
+      { tag: 'p', cls: 'vsp-sub', x: 49.5, y: 22.42, fs: 5.8, t: '修護<i>/</i>保護<i>/</i>養護<span class="vsp-gap-s"></span><em>雙效出擊!</em>' },
+      { tag: 'p', cls: 'vsp-tag', a: 'l', x: 8.0, y: 34.26, fs: 3.55, t: '沛素V' },
+      { tag: 'p', cls: 'vsp-box', x: 20.4, y: 38.2, fs: 3.25, t: '蜂胜肽撫紋精華' },
+      { tag: 'p', cls: 'vsp-tag', a: 'r', x: 95.0, y: 46.74, fs: 3.5, t: '沛素S' },
+      { tag: 'p', cls: 'vsp-box', x: 85.0, y: 50.3, fs: 3.55, t: '外泌體精華' }
+    ]
+  },
+  {
+    cls: 'vs-poster-skin',
+    src: 'images/VS-skin-aging_.webp', w: 1024, h: 1417,
+    alt: '女性側臉與三處肌膚近照：細紋、暗沉、鬆弛',
+    items: [
+      { tag: 'h3', cls: 'vsp-title', x: 51.0, y: 7.75, fs: 6.37, t: '<em>受損累積</em><span class="vsp-gap-s"></span>讓肌膚顯現老化' },
+      { tag: 'p', cls: 'vsp-lede', x: 50.1, y: 13.81, fs: 4.59, t: '不刺激，才能讓肌膚停止受損、開始修復' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.4, y: 36.52, fs: 5.25, t: '細紋' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.7, y: 52.07, fs: 5.25, t: '暗沉' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.4, y: 66.22, fs: 5.25, t: '鬆弛' },
+      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 78.97, fs: 4.25, t: '紫外線、環境刺激傷害肌膚' },
+      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 83.42, fs: 4.25, t: '膠原蛋白合成效率下降' },
+      { tag: 'p', cls: 'vsp-end', x: 67.9, y: 89.92, fs: 5.6, t: '肌膚悄悄變化' }
+    ]
+  }
+];
+function posterHTML(p) {
+  return '<div class="vs-poster ' + p.cls + '" style="aspect-ratio:' + p.w + ' / ' + p.h + '">'
+    + '<img src="' + attr(asset(p.src)) + '" alt="' + attr(p.alt) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy">'
+    + p.items.map((it) => '<' + it.tag + ' class="vsp ' + it.cls + (it.a ? ' vsp-' + it.a : '') + '"'
+      + ' style="--x:' + it.x + '%;--y:' + it.y + '%' + (it.fs ? ';--fs:' + it.fs : '') + '"'
+      + (it.t ? '>' + it.t : ' aria-hidden="true">') + '</' + it.tag + '>').join('')
+    + '</div>';
+}
+
 function introHTML() {
   return sectionHeadHTML('商品介紹')
     + '<section class="sec tight"><div class="wrap">'
-    + '<div class="vs-research">'
+    + '<div class="vs-posters">' + POSTERS.map(posterHTML).join('') + '</div>'
+    + '<div class="vs-research mt56">'
     + '<h3 class="h3 vs-lead-t">國際級專家科研<br>專為修護肌膚日常受損</h3>'
     + '<div class="vs-claims mt16">'
     + '<p>精萃胜肽微小粒子，深入底層修護力</p>'
@@ -340,7 +387,7 @@ function sectionHeadHTML(title, big) {
 /* ---- 頁首 hero banner：版型同 V、S 單獨頁（.pbanner-wrap／.pbanner，滿版、1920:1000）。
    IMG.banner 留空時顯示同尺寸的預留框 ---- */
 function bannerHTML() {
-  const alt = '沛素宅養顏 V+S 胜肽賦活精華';
+  const alt = '沛素 V+S 胜肽賦活精華';
   return '<div class="pbanner-wrap">'
     + (IMG.banner
       ? '<img class="pbanner" src="' + attr(asset(IMG.banner)) + '" alt="' + alt + '">'
@@ -373,10 +420,10 @@ function detailHTML(products, next) {
 
 /* ---- 整頁 ---- */
 function pageHTML(products, next) {
-  const title = '沛素宅養顏 V+S 胜肽賦活精華｜精萃蜂胜肽・外泌體｜沛素 per-sulii';
+  const title = '沛素 V+S 胜肽賦活精華｜精萃蜂胜肽・外泌體｜沛素 per-sulii';
   const url = PAGE_URL;
   const ogImage = DEFAULT_OG_IMAGE;
-  const desc = '沛素宅養顏 V+S 胜肽賦活精華：修護、保護、養護三步驟。精萃蜂胜肽、類蛇毒三胜肽、訊聯外泌體與菸鹼醯胺，淡化紋路、緊緻毛孔、彈潤保濕。不含酒精、香精。';
+  const desc = '沛素 V+S 胜肽賦活精華：修護、保護、養護三步驟。精萃蜂胜肽、類蛇毒三胜肽、訊聯外泌體與菸鹼醯胺，淡化紋路、緊緻毛孔、彈潤保濕。不含酒精、香精。';
 
   /* 每款產品一筆 Product。Google 的 Product 複合式結果必須有 offers／review／aggregateRating 其一，
      這裡用 CMS 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */

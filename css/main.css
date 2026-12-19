@@ -108,16 +108,36 @@ h3 {
   font-family: var(--sans)
 }
 
-/* 內容預設可見；JS 只在進入視窗時播放動畫，停用或載入失敗也能閱讀。 */
+/* 內容預設可見；JS 只在進入視窗時播放動畫，停用或載入失敗也能閱讀。
+   標題由左而右淡入：用遮罩的柔邊從左掃到右，不動 transform，
+   所以不會蓋掉標題本身的定位（例如 V+S 頁圖上文字的 translate），也不會位移。
+   遮罩只寫在 keyframes 裡，動畫結束後就不再套用，不會裁到文字陰影或斜體。 */
 h1.in-view,
 h2.in-view,
 h3.in-view {
-  animation: title-reveal .8s cubic-bezier(.16, .84, .44, 1)
+  animation: title-reveal 1s cubic-bezier(.33, .1, .25, 1)
 }
 
 @keyframes title-reveal {
-  from { opacity: 0; transform: translateX(28px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  to {
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
 }
 
 .pfeature-row.in-view,
@@ -3403,6 +3423,149 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 商品介紹前兩張：底圖＋HTML 文字（scripts/build-pages.mjs 的 POSTERS）。
+   container-type 讓文字字級用 cqw（圖寬的 1%）計算，任何寬度下都跟圖等比縮放、位置不變 */
+.vs-posters {
+  display: grid;
+  gap: 0;
+}
+
+.vs-poster {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  overflow: hidden;
+  font-family: 'Noto Sans TC', 'Montserrat', -apple-system, sans-serif;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+
+.vs-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.vsp {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-size: calc(var(--fs, 4) * 1cqw);
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.vsp-l {
+  transform: translate(0, -50%);
+  text-align: left;
+}
+
+.vsp-r {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+
+.vsp em,
+.vsp i {
+  font-style: normal;
+}
+
+.vsp-gap {
+  display: inline-block;
+  width: .82em;
+}
+
+.vsp-gap-s {
+  display: inline-block;
+  width: .42em;
+}
+
+/* 主視覺：科研底蘊 素顏底氣／沛素V+S胜肽賦活精華 */
+.vs-poster-hero .vsp-kicker {
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: #2a2a2a;
+}
+
+.vs-poster-hero .vsp-rule {
+  width: 52%;
+  height: .3cqw;
+  background: #1f6a6c;
+}
+
+.vs-poster-hero .vsp-title {
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #111;
+  -webkit-text-stroke: .025em currentColor;
+}
+
+.vs-poster-hero .vsp-sub {
+  font-weight: 500;
+  letter-spacing: .03em;
+  color: #1a1a1a;
+  -webkit-text-stroke: .018em currentColor;
+}
+
+.vs-poster-hero .vsp-sub i {
+  font-weight: 300;
+  margin: 0 .06em;
+}
+
+.vs-poster-hero .vsp-sub em {
+  color: #01616c;
+}
+
+.vs-poster-hero .vsp-tag {
+  font-weight: 500;
+  font-style: italic;
+  color: #1d6f74;
+  letter-spacing: .02em;
+}
+
+.vs-poster-hero .vsp-box {
+  color: #fff;
+  letter-spacing: .05em;
+}
+
+/* 受損累積 讓肌膚顯現老化 */
+.vs-poster-skin .vsp-title {
+  letter-spacing: .03em;
+  color: #111;
+}
+
+.vs-poster-skin .vsp-title em {
+  color: #b0612c;
+}
+
+.vs-poster-skin .vsp-lede {
+  font-weight: 500;
+  letter-spacing: .01em;
+  color: #1a1a1a;
+}
+
+.vs-poster-skin .vsp-dot {
+  color: #fff;
+  letter-spacing: .14em;
+  padding-left: .14em;
+  text-shadow: 0 0 .25em rgba(80, 40, 20, .35);
+}
+
+.vs-poster-skin .vsp-cause {
+  letter-spacing: .04em;
+  font-feature-settings: "halt";
+  color: #1a1a1a;
+}
+
+.vs-poster-skin .vsp-end {
+  font-weight: 300;
+  letter-spacing: .04em;
+  color: #1a1a1a;
 }
 
 .vs-ph {

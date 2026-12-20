@@ -159,8 +159,6 @@ const IMG = {
     { src: '/images/product-vs-04.webp', alt: '沛素 V+S 商品介紹圖 4' },
     { src: '/images/product-vs-05.webp', alt: '沛素 V+S 商品介紹圖 5' }
   ],
-  brand: '',                     /* 把保養做簡單（品牌理念），16:9 */
-  usage: '',                     /* 使用方式示意（放在步驟下方），7:3 */
 };
 
 /* 圖片或預留框。label 只在預留框上顯示，提醒這格要放什麼圖 */
@@ -277,7 +275,7 @@ const POSTERS = [
   },
   {
     cls: 'vs-poster-feat',
-    src: 'images/vs-feature_.webp', w: 2048, h: 3569,
+    src: 'images/vs-feature_.webp', w: 1024, h: 1784,
     alt: '滴管與手持的沛素 V 精華瓶身',
     items: [
       { tag: 'p', cls: 'vsp-h2', x: 50.37, y: 4.62, fs: 4.73, ls: 0.049, t: '專家科研配方' },
@@ -305,9 +303,9 @@ const POSTERS = [
       { tag: 'span', cls: 'vsp-bar', a: 'l', x: 14.45, y: 71.62, w: 0.195, h: 3.474 },
       { tag: 'p', cls: 'vsp-tx', a: 'l', x: 16.31, y: 70.47, fs: 2.19, t: '喚醒肌膚防禦修護力' },
       { tag: 'p', cls: 'vsp-tx', a: 'l', x: 16.31, y: 72.35, fs: 2.19, t: '打造水潤彈嫩肌底' },
-      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 70.48, fs: 3.059, ls: 0.036, t: '專家的堅持' },
-      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 73.05, fs: 3.059, ls: 0.038, t: '不添加任何容易造成' },
-      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 75.6, fs: 3.059, ls: 0.037, t: '肌膚敏感的成分' }
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 70.94, fs: 2.508, ls: 0.036, t: '專家的堅持' },
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 73.05, fs: 2.508, ls: 0.038, t: '不添加任何容易造成' },
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 75.14, fs: 2.508, ls: 0.037, t: '肌膚敏感的成分' }
     ]
   },
   {
@@ -380,6 +378,12 @@ function baHTML(b) {
     + '</div>';
 }
 
+/* 圖文尾端的 LINE 按鈕（疊在圖上，位置是按鈕中心點在圖上的 %）。按鈕上會定時閃過一道金屬光（main.css 的 .vsp-cta） */
+const POSTER_CTA = {
+  'vs-poster-target': '<div class="vsp-cta" style="--x:50%;--y:94.6%">'
+    + lineCtaHTML('P03', 'LINE 洽詢訂購', '', 'solid', 'product_target') + '</div>'
+};
+
 function posterHTML(p) {
   return '<div class="vs-poster ' + p.cls + '" style="aspect-ratio:' + p.w + ' / ' + p.h + '">'
     + '<img src="' + attr(versioned(p.src)) + '" alt="' + attr(p.alt) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy">'
@@ -389,6 +393,7 @@ function posterHTML(p) {
       + (it.w ? ';width:' + it.w + '%' : '') + (it.h ? ';height:' + it.h + '%' : '') + '"'
       + (it.t ? '>' + it.t : ' aria-hidden="true">') + '</' + it.tag + '>').join('')
     + (BA_SLIDERS[p.cls] || []).map(baHTML).join('')
+    + (POSTER_CTA[p.cls] || '')
     + '</div>';
 }
 
@@ -397,9 +402,8 @@ function introHTML() {
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="vs-posters">' + POSTERS.map(posterHTML).join('') + '</div>'
     + '<div class="vs-brand mt56">'
-    + imgSlot(IMG.brand, '品牌理念', '16 / 9')
-    + '<div class="vs-brand-txt mt32">'
-    + '<h3 class="h3 vs-lead-t">把保養做簡單，讓素顏更自在。</h3>'
+    + '<div class="vs-brand-txt">'
+    + '<p class="body">把保養做簡單，讓素顏更自在。</p>'
     + '<p class="lead mt12">每天30秒、悄悄變美的保養。</p>'
     + '<p class="body mt24">從配方開始，每一項成分為什麼加入，成分之間如何互相輔助搭配，如何讓質地更親膚、成分更容易吸收，以及怎麼用才容易融入日常，都是我們在設計時會問的問題。</p>'
     + '<p class="body mt16">我們相信，美有很多種定義，<br>最經得起考驗的美，來自健康的肌膚本質。</p>'
@@ -413,11 +417,10 @@ function introHTML() {
 function usageHTML() {
   return sectionHeadHTML('使用方式')
     + '<section class="sec tight"><div class="wrap vs-usage">'
-    + '<h3 class="h3 vs-lead-t">早晚，<br>先 V 後 S</h3>'
+    + '<h3 class="h3 vs-lead-t">早晚，先 V 後 S</h3>'
     + '<div class="vs-usage-step mt32"><span class="vs-step-circle" aria-label="Step 1"><small>STEP</small>1</span><p class="body">使用2滴沛素 V 精華，均勻塗抹於臉部。可於肌膚細紋處加強。</p></div>'
     + '<div class="vs-usage-step mt20"><span class="vs-step-circle" aria-label="Step 2"><small>STEP</small>2</span><p class="body">使用1～2滴沛素 S 精華，均勻塗抹於臉部。</p></div>'
     + '<p class="body mt32 vs-tip">若希望增加保濕度，在 Step 2 之後再使用一次沛素 V 加強滋潤。</p>'
-    + '<div class="mt40">' + imgSlot(IMG.usage, '使用方式', '7 / 3') + '</div>'
     + '</div></section>';
 }
 

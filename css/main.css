@@ -1010,7 +1010,7 @@ h3.in-view {
 
 /* 商品頁購買方式與售價直接顯示，不依賴 JavaScript。 */
 .product-purchase {
-  background: var(--bg2);
+  background: #eaedf1;
 }
 
 .product-purchase h2,
@@ -1039,7 +1039,7 @@ h3.in-view {
 .product-purchase-table th,
 .product-purchase-table td {
   padding: 18px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #a7aab2;
   vertical-align: top;
   font-weight: 400;
 }
@@ -3525,6 +3525,48 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   width: .42em;
 }
 
+/* 圖文尾端的 LINE 按鈕（build-pages.mjs 的 POSTER_CTA）：疊在圖上，定時閃過一道金屬光 */
+.vsp-cta {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+}
+
+.vsp-cta .btn.line-cta {
+  position: relative;
+  overflow: hidden;
+  font-size: max(2.2cqw, 14px);
+  padding: .75em 2.2em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(6, 120, 60, .22);
+}
+
+.vsp-cta .btn.line-cta::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .15) 30%, rgba(255, 255, 255, .75) 50%, rgba(255, 255, 255, .15) 70%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-160%) skewX(-20deg);
+  animation: vsp-sheen 3.4s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+
+@keyframes vsp-sheen {
+  0% { transform: translateX(-160%) skewX(-20deg); }
+  32%, 100% { transform: translateX(330%) skewX(-20deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vsp-cta .btn.line-cta::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* 前後對比（vs-ba）：標題文字＋四格拉桿（使用前／後字樣在照片上）（build-pages.mjs 的 BA_SLIDERS，互動在 main.js 的 initBeforeAfter） */
 .vs-poster-ba .vsp {
   color: #fff;
@@ -4082,6 +4124,8 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 
 .vs-brand-txt {
   max-width: 720px;
+  margin-inline: auto;
+  text-align: center;
 }
 
 .vs-usage-step {

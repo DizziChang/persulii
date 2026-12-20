@@ -1133,6 +1133,92 @@ function initAboutImgPin() {
   applyVisual();
 }
 
+/* ---- 使用前後對比拉桿（[data-ba]，V+S 頁「前後對比」那張圖上的四格） ----
+   --pos 是分隔線位置：左邊顯示使用後、右邊顯示使用前，往右拉，使用後的範圍變大（「使用前／後」字樣在照片上）。
+   滑鼠按下就跳到該位置；觸控要先往左右滑才開始拖曳，上下滑仍然是捲動頁面。
+   鍵盤用隱藏的 range（左右鍵）。格子在畫面中時，拉桿每隔約 3.5 秒自己往右拉一點、再彈回中間，提示可以拖曳；
+   使用者拖過或按過那一格之後、或開了「減少動態效果」就不再播。 */
+function initBeforeAfter() {
+  var els = document.querySelectorAll('[data-ba]');
+  if (!els.length) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  els.forEach(function (el) {
+    var range = el.querySelector('.vs-ba-range');
+    var drag = null;
+
+    function set(v) {
+      v = Math.max(0, Math.min(100, v));
+      el.style.setProperty('--pos', v + '%');
+      if (range) range.value = String(Math.round(v));
+    }
+    function fromX(x) {
+      var r = el.getBoundingClientRect();
+      set((x - r.left) / r.width * 100);
+    }
+    function stopHint() { el._baTouched = true; }
+    el._baSet = set;
+
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      stopHint();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: e.pointerType !== 'touch' };
+      if (drag.on) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* 指標已結束 */ }
+        fromX(e.clientX);
+        e.preventDefault();
+      }
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (!drag.on) {
+        var dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+        if (dx < 6 || dx < dy) return;
+        drag.on = true;
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* 指標已結束 */ }
+      }
+      fromX(e.clientX);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      el.addEventListener(t, function () { drag = null; });
+    });
+    if (range) range.addEventListener('input', function () { stopHint(); set(+range.value); });
+
+  });
+
+  /* 提示動作：四格用同一個節奏一起動。有任一格在畫面中時，每隔一段時間把還沒被動過的拉桿
+     往右拉一點（越拉越吃力），放開後像彈簧一樣被拉回中間，晃一兩下才停 */
+  if (reduce || !('IntersectionObserver' in window)) return;
+  var shown = new Set(), raf = 0, timer = 0;
+  function idle() { return Array.prototype.filter.call(els, function (el) { return !el._baTouched; }); }
+  function cycle() {
+    timer = 0;
+    if (!shown.size || !idle().length) return;
+    var start = 0, pull = 520, spring = 900, peak = 7;
+    function frame(t) {
+      if (!start) start = t;
+      var e = t - start, v, done = false;
+      if (e < pull) v = 50 + peak * (1 - Math.pow(1 - e / pull, 3));
+      else if (e < pull + spring) {
+        var s2 = e - pull;
+        v = 50 + peak * Math.exp(-s2 / 170) * Math.cos(2 * Math.PI * s2 / 400);
+      } else { v = 50; done = true; }
+      var list = idle();
+      list.forEach(function (el) { el._baSet(v); });
+      if (done || !list.length) { raf = 0; if (list.length) timer = setTimeout(cycle, 2200); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) shown.add(en.target); else shown.delete(en.target);
+    });
+    if (shown.size && !raf && !timer) timer = setTimeout(cycle, 300);
+  }, { threshold: 0.5 });
+  els.forEach(function (el) { io.observe(el); });
+}
+
 /* ---- 手寫標語動畫（img[data-handwrite]，目前用在 V+S 頁 banner 的手寫標語） ----
    標語是一張去背圖，沒有筆畫資料，所以在瀏覽器裡現算：
    1. 把有墨跡的像素分成一塊塊相連的筆畫，依「先上排後下排、由左而右、字內先左上」排出書寫順序；
@@ -1455,6 +1541,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initVsGallery();
   initScrollReveal();
   initHandwriting();
+  initBeforeAfter();
   initHeroScroll();
   initAboutImgPin();
   initShareButtons();

@@ -3482,7 +3482,7 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   line-height: 1.2;
 }
 
-.vs-poster img {
+.vs-poster > img {
   display: block;
   width: 100%;
   height: auto;
@@ -3523,6 +3523,103 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 .vsp-gap-s {
   display: inline-block;
   width: .42em;
+}
+
+/* 前後對比（vs-ba）：標題文字＋四格拉桿（使用前／後字樣在照片上）（build-pages.mjs 的 BA_SLIDERS，互動在 main.js 的 initBeforeAfter） */
+.vs-poster-ba .vsp {
+  color: #fff;
+}
+
+.vsp-bn {
+  font-weight: 700;
+}
+
+.vsp-bp {
+  font-weight: 500;
+}
+
+.vsp-bs {
+  font-weight: 400;
+}
+
+.vs-ba {
+  --pos: 50%;
+  position: absolute;
+  box-sizing: border-box;
+  border: .37cqw solid #fff;
+  border-radius: .28cqw;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vs-ba-view,
+.vs-ba-after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vs-ba-view {
+  background: #2a2f35;
+}
+
+.vs-ba-after {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+
+.vs-ba-view img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.vs-ba-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: max(.46cqw, 2px);
+  background: #fff;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vs-ba-knob {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: max(3.15cqw, 22px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .25));
+}
+
+/* 拖曳用的 range 只給鍵盤與報讀器使用，畫面上看不到 */
+.vs-ba-range {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.vs-ba-range:focus-visible + .vs-ba-line .vs-ba-knob {
+  outline: 2px solid #01616c;
+  outline-offset: 2px;
 }
 
 /* 主視覺：科研底蘊 素顏底氣／沛素V+S胜肽賦活精華 */
@@ -4068,29 +4165,6 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 #product-detail .crumb,
 #product-detail .center {
   text-align: left;
-}
-
-/* 商品介紹：三步驟（獨立一段，數字編號） */
-.vs-steps-list {
-  padding-left: 1.4em;
-  display: grid;
-  gap: 6px;
-}
-
-.vs-steps-list li {
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.75;
-  color: var(--ink-soft);
-  padding-left: 4px;
-}
-
-.vs-steps-list li::marker {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.vs-steps-list .vs-ov-step-n {
-  margin-right: .5em;
 }
 
 /* 2026-12-04：商品簡介右欄全部改小字、加大段落間距，版面留白 */

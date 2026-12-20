@@ -26,6 +26,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFooters } from './site-footer.mjs';
@@ -244,58 +245,117 @@ const INGREDIENTS = [
   ['醫級敷料成分', '醣基海藻糖、β-葡聚醣']
 ];
 
-/* ---- 商品介紹：國際級專家科研＋品牌理念 ---- */
-/* 功效項目：粗體標題＋一行說明（說明取自成分說明文案） */
-const CARE_POINTS = [
-  ['淡化紋路', '類蛇毒三胜肽仿蛇毒作用機轉，淡化肌膚動態紋；菸鹼醯胺撫平細紋'],
-  ['緊緻毛孔', '菸鹼醯胺強化肌膚屏障，改善粗大毛孔'],
-  ['彈潤肌膚', '精萃蜂胜肽澎潤緊緻肌膚，玻尿酸增加皮膚彈性和緊緻度'],
-  ['改善暗沉', '精萃蜂胜肽均勻膚色，菸鹼醯胺改善膚色不均'],
-  ['深層保濕', '醣基海藻糖長效保濕肌膚屏障，包護蛋白質分子，對抗乾燥、高溫傷害'],
-  ['強化肌膚屏障，抗氧化、紫外線傷害', '微小分子肌膚保護成分對抗乾燥、氧化、紫外線；β-葡聚醣降低紫外線對皮膚的氧化傷害'],
-  ['質地輕盈水潤，保濕不粘膩', '微小分子成分，質地親膚、容易吸收，保濕不黏膩']
-];
 /* ---- 商品介紹前兩張：圖上疊文字（文字用 HTML，不燒進圖裡）----
    底圖是去掉文字的版本（檔名結尾 _），文字位置對照同名不帶 _ 的設計稿。
    x / y 是文字中心點在圖上的位置（%），fs 是字級（圖寬的 %，CSS 用 cqw 換算），
    所以任何螢幕寬度下文字都跟著圖等比縮放、位置不變。
    a: 'l' 以 x 為左緣、'r' 以 x 為右緣，省略則以 x 為中心。 */
 const POSTERS = [
+  /* @posters-generated-start（下面各張的數值由設計稿量測後換算，x/y/w/h 為圖寬高的 %，fs 為圖寬的 %） */
   {
     cls: 'vs-poster-hero',
-    src: 'images/VS-hero-image_.webp', w: 1024, h: 1585,
+    src: 'images/VS-hero-image_.webp', w: 1024, h: 1499,
     alt: '沛素 V 精華與 S 精華瓶身，由日本田邊製藥前研發課長與美國諾華製藥前製程研發部長領導研發',
     items: [
-      { tag: 'p', cls: 'vsp-kicker', x: 50.1, y: 8.03, fs: 5.8, t: '科研底蘊<span class="vsp-gap"></span>素顏底氣' },
-      { tag: 'span', cls: 'vsp-rule', x: 50.0, y: 11.75 },
-      { tag: 'h3', cls: 'vsp-title', x: 49.4, y: 16.32, fs: 7.45, t: '沛素V+S胜肽賦活精華' },
-      { tag: 'p', cls: 'vsp-sub', x: 49.5, y: 22.42, fs: 5.8, t: '修護<i>/</i>保護<i>/</i>養護<span class="vsp-gap-s"></span><em>雙效出擊!</em>' },
-      { tag: 'p', cls: 'vsp-tag', a: 'l', x: 8.0, y: 34.26, fs: 3.55, t: '沛素V' },
-      { tag: 'p', cls: 'vsp-box', x: 20.4, y: 38.2, fs: 3.25, t: '蜂胜肽撫紋精華' },
-      { tag: 'p', cls: 'vsp-tag', a: 'r', x: 95.0, y: 46.74, fs: 3.5, t: '沛素S' },
-      { tag: 'p', cls: 'vsp-box', x: 85.0, y: 50.3, fs: 3.55, t: '外泌體精華' }
+      { tag: 'p', cls: 'vsp-kicker', x: 49.85, y: 4.17, fs: 4.583, ls: 0.051, t: '科研底蘊<span class="vsp-gap"></span>素顏底氣' },
+      { tag: 'span', cls: 'vsp-rule', a: 'l', x: 29.69, y: 6.67, w: 40.723, h: 0.267 },
+      { tag: 'h3', cls: 'vsp-title', x: 49.46, y: 11.64, fs: 7.323, ls: 0.069, t: '沛素V+S胜肽賦活精華' },
+      { tag: 'p', cls: 'vsp-sub', x: 49.32, y: 17.48, fs: 6.041, ls: -0.02, t: '修護<i>/</i>保護<i>/</i>養護<span class="vsp-gap-s"></span><em>雙效出擊!</em>' },
+      { tag: 'p', cls: 'vsp-tag', a: 'l', x: 7.91, y: 30.49, fs: 3.516, ls: 0.076, t: '沛素V' },
+      { tag: 'p', cls: 'vsp-box', a: 'l', x: 8.3, y: 34.56, fs: 3.424, ls: -0.001, t: '蜂胜肽撫紋精華' },
+      { tag: 'p', cls: 'vsp-tag', a: 'r', x: 95.02, y: 43.63, fs: 3.516, ls: 0.006, t: '沛素S' },
+      { tag: 'p', cls: 'vsp-box', a: 'l', x: 75.78, y: 47.36, fs: 3.424, ls: 0.09, t: '外泌體精華' }
     ]
   },
   {
     cls: 'vs-poster-skin',
-    src: 'images/VS-skin-aging_.webp', w: 1024, h: 1417,
+    src: 'images/VS-skin-aging_.webp', w: 1024, h: 1195,
     alt: '女性側臉與三處肌膚近照：細紋、暗沉、鬆弛',
     items: [
-      { tag: 'h3', cls: 'vsp-title', x: 51.0, y: 7.75, fs: 6.37, t: '<em>受損累積</em><span class="vsp-gap-s"></span>讓肌膚顯現老化' },
-      { tag: 'p', cls: 'vsp-lede', x: 50.1, y: 13.81, fs: 4.59, t: '不刺激，才能讓肌膚停止受損、開始修復' },
-      { tag: 'p', cls: 'vsp-dot', x: 67.4, y: 36.52, fs: 5.25, t: '細紋' },
-      { tag: 'p', cls: 'vsp-dot', x: 67.7, y: 52.07, fs: 5.25, t: '暗沉' },
-      { tag: 'p', cls: 'vsp-dot', x: 67.4, y: 66.22, fs: 5.25, t: '鬆弛' },
-      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 78.97, fs: 4.25, t: '紫外線、環境刺激傷害肌膚' },
-      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 83.42, fs: 4.25, t: '膠原蛋白合成效率下降' }
+      { tag: 'h3', cls: 'vsp-title', x: 51.03, y: 6.65, fs: 6.247, ls: 0.052, t: '<em>受損累積</em><span class="vsp-gap-s"></span>讓肌膚顯現老化' },
+      { tag: 'p', cls: 'vsp-lede', x: 50.2, y: 13.81, fs: 4.59, ls: 0.069, t: '不刺激，才能讓肌膚停止受損、開始修復' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.58, y: 34.77, fs: 5.082, ls: 0.223, t: '細紋' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.82, y: 53.22, fs: 5.082, ls: 0.206, t: '暗沉' },
+      { tag: 'p', cls: 'vsp-dot', x: 67.72, y: 70.75, fs: 5.082, ls: 0.06, t: '鬆弛' },
+      { tag: 'p', cls: 'vsp-cause', x: 67.97, y: 86.69, fs: 3.527, ls: 0.035, t: '紫外線、環境刺激傷害肌膚' },
+      { tag: 'p', cls: 'vsp-cause', x: 67.87, y: 91.17, fs: 3.523, ls: 0.029, t: '膠原蛋白合成效率下降' }
     ]
-  }
+  },
+  {
+    cls: 'vs-poster-feat',
+    src: 'images/vs-feature_.webp', w: 2048, h: 3569,
+    alt: '滴管與手持的沛素 V 精華瓶身',
+    items: [
+      { tag: 'p', cls: 'vsp-h2', x: 50.37, y: 4.62, fs: 4.73, ls: 0.049, t: '專家科研配方' },
+      { tag: 'h3', cls: 'vsp-h1', x: 50.95, y: 9.51, fs: 7.816, ls: 0.055, t: '修護肌膚日常受損' },
+      { tag: 'p', cls: 'vsp-lede', x: 50.22, y: 16.84, fs: 3.447, ls: 0.05, t: '精準成分配方' },
+      { tag: 'p', cls: 'vsp-lede vsp-halt', x: 50.22, y: 20.05, fs: 3.447, ls: 0.048, t: '內在修護受損、外在抵抗老化因子' },
+      { tag: 'p', cls: 'vsp-lede vsp-halt', x: 50.24, y: 23.27, fs: 3.447, ls: 0.047, t: '不含香精、酒精、A酸' },
+      { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 19.04, y: 44.61, fs: 3.651, ls: 0.048, t: '精萃蜂胜肽' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 19.73, y: 48.68, w: 0.195, h: 3.446 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 21.29, y: 47.49, fs: 2.19, t: '喚醒肌膚修護力' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 21.29, y: 49.4, fs: 2.19, t: '提升肌膚彈潤光澤' },
+      { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 62.4, y: 44.65, fs: 3.651, ls: 0.044, t: '菸鹼醯胺＋玻尿酸' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 62.4, y: 48.77, w: 0.195, h: 3.446 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 64.11, y: 47.72, fs: 2.19, t: '深層補水＋鎖水屏障' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 64.11, y: 49.57, fs: 2.19, t: '肌膚水潤透亮' },
+      { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 11.08, y: 54.92, fs: 3.651, ls: 0.042, t: '仿蛇毒胜肽' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 11.38, y: 58.88, w: 0.195, h: 3.446 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 13.04, y: 57.69, fs: 2.19, t: '舒緩肌膚緊繃' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 13.09, y: 59.6, fs: 2.19, t: '延緩並預防動態細紋' },
+      { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 66.8, y: 58.08, fs: 3.651, ls: 0.044, t: '醣基海藻糖' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 66.94, y: 62.36, w: 0.195, h: 3.446 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 61.17, fs: 2.19, t: '抵禦外在環境乾燥與老化因子' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 63.1, fs: 2.19, t: '延緩初老細紋' },
+      { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 14.01, y: 67.39, fs: 3.651, ls: 0.053, t: 'β-葡聚糖' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 14.45, y: 71.62, w: 0.195, h: 3.474 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 16.31, y: 70.47, fs: 2.19, t: '喚醒肌膚防禦修護力' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 16.31, y: 72.35, fs: 2.19, t: '打造水潤彈嫩肌底' },
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 70.48, fs: 3.059, ls: 0.036, t: '專家的堅持' },
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 73.05, fs: 3.059, ls: 0.038, t: '不添加任何容易造成' },
+      { tag: 'p', cls: 'vsp-note', a: 'l', x: 66.7, y: 75.6, fs: 3.059, ls: 0.037, t: '肌膚敏感的成分' }
+    ]
+  },
+  {
+    cls: 'vs-poster-target',
+    src: 'images/vs-target_.webp', w: 1024, h: 1651,
+    alt: '沛素 V 精華與 S 精華瓶身與質地',
+    items: [
+      { tag: 'h3', cls: 'vsp-h1', x: 50.39, y: 4.48, fs: 8.108, ls: 0.086, t: '守護肌膚素顏美' },
+      { tag: 'p', cls: 'vsp-h2', x: 50.24, y: 10.6, fs: 5.57, ls: 0.065, t: '日常保養＋敏弱加強' },
+      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 54.2, y: 23.92, w: 19.434, h: 2.544, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="128" height="128">熟齡肌修護' },
+      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 54.2, y: 27.26, w: 19.434, h: 2.544, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="128" height="128">輕熟齡抗老' },
+      { tag: 'p', cls: 'vsp-pname', a: 'l', x: 55.76, y: 31.56, fs: 3.007, ls: 0.02, t: '沛素 <b>V-essence</b>' },
+      { tag: 'h4', cls: 'vsp-pfull', a: 'l', x: 55.76, y: 34.8, fs: 3.51, ls: 0.075, t: '精萃蜂胜肽<i>PLUS</i>精華' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 55.76, y: 39.49, w: 0.293, h: 3.998 },
+      { tag: 'p', cls: 'vsp-tx vsp-halt', a: 'l', x: 57.42, y: 38.16, fs: 2.307, t: '淡化細紋、緊緻肌膚' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 57.42, y: 40.28, fs: 2.307, t: '強化肌膚屏障' },
+      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 10.25, y: 62.63, w: 20.996, h: 2.544, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="128" height="128">改善肌膚泛紅' },
+      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 10.25, y: 66.02, w: 20.996, h: 2.544, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="128" height="128">舒緩乾燥脆弱' },
+      { tag: 'p', cls: 'vsp-pname', a: 'l', x: 10.25, y: 70.62, fs: 3.007, ls: 0.02, t: '沛素 <b>S-essence</b>' },
+      { tag: 'h4', cls: 'vsp-pfull', a: 'l', x: 10.25, y: 73.92, fs: 3.51, ls: 0.044, t: '外泌體多胜肽養護精華' },
+      { tag: 'span', cls: 'vsp-bar', a: 'l', x: 10.55, y: 78.41, w: 0.293, h: 3.937 },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 12.3, y: 77.1, fs: 2.307, t: '細胞修護訊號' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 12.3, y: 79.22, fs: 2.307, t: '細緻毛孔養護肌膚' },
+      { tag: 'p', cls: 'vsp-foot', x: 50.73, y: 94.61, fs: 4.307, ls: 0.044, t: '每天30秒<span class="vsp-gap-s"></span>在家養出好肌膚' }
+    ]
+  },
+  /* @posters-generated-end */
 ];
+/* 圖文底圖常會原地換新（同檔名、尺寸也可能變），網址帶上檔案內容雜湊，瀏覽器才不會沿用舊圖造成文字錯位 */
+function versioned(src) {
+  const file = join(ROOT, String(src).replace(/^\/+/, ''));
+  if (!existsSync(file)) return asset(src);
+  return asset(src) + '?v=' + createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 10);
+}
+
 function posterHTML(p) {
   return '<div class="vs-poster ' + p.cls + '" style="aspect-ratio:' + p.w + ' / ' + p.h + '">'
-    + '<img src="' + attr(asset(p.src)) + '" alt="' + attr(p.alt) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy">'
+    + '<img src="' + attr(versioned(p.src)) + '" alt="' + attr(p.alt) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy">'
     + p.items.map((it) => '<' + it.tag + ' class="vsp ' + it.cls + (it.a ? ' vsp-' + it.a : '') + '"'
-      + ' style="--x:' + it.x + '%;--y:' + it.y + '%' + (it.fs ? ';--fs:' + it.fs : '') + '"'
+      + ' style="--x:' + it.x + '%;--y:' + it.y + '%' + (it.fs ? ';--fs:' + it.fs : '')
+      + (it.ls != null ? ';letter-spacing:' + it.ls + 'em' : '')
+      + (it.w ? ';width:' + it.w + '%' : '') + (it.h ? ';height:' + it.h + '%' : '') + '"'
       + (it.t ? '>' + it.t : ' aria-hidden="true">') + '</' + it.tag + '>').join('')
     + '</div>';
 }
@@ -304,15 +364,6 @@ function introHTML() {
   return sectionHeadHTML('商品介紹')
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="vs-posters">' + POSTERS.map(posterHTML).join('') + '</div>'
-    + '<div class="vs-research mt56">'
-    + '<h3 class="h3 vs-lead-t">國際級專家科研<br>專為修護肌膚日常受損</h3>'
-    + '<div class="vs-claims mt16">'
-    + '<p>精萃胜肽微小粒子，深入底層修護力</p>'
-    + '<p>科研配方 高濃度活性分子，喚醒自我修護</p>'
-    + '<p>同步修護肌膚 內在、外在老化因子</p>'
-    + '</div>'
-    + '<ul class="vs-checks mt24">' + CARE_POINTS.map((x) => '<li><strong class="vs-check-t">' + x[0] + '</strong><span class="vs-check-d">' + x[1] + '</span></li>').join('') + '</ul>'
-    + '</div>'
     /* 三步驟：上方一張 16:9 圖 */
     + '<div class="vs-steps-block mt56">'
     + imgSlot(IMG.steps, '宅養顏', '16 / 9')

@@ -3517,7 +3517,7 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 
 .vsp-gap {
   display: inline-block;
-  width: .82em;
+  width: .55em;
 }
 
 .vsp-gap-s {
@@ -3587,6 +3587,7 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   font-weight: 500;
   letter-spacing: .01em;
   color: #1a1a1a;
+  font-feature-settings: "halt";
 }
 
 .vs-poster-skin .vsp-dot {
@@ -3598,8 +3599,90 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 
 .vs-poster-skin .vsp-cause {
   letter-spacing: .04em;
-  font-feature-settings: "halt";
   color: #1a1a1a;
+  font-feature-settings: "halt";
+}
+
+/* 成分說明：專家科研配方／修護肌膚日常受損（vs-feature） */
+.vsp-h1 {
+  color: #0d0d0d;
+  -webkit-text-stroke: .012em;
+  font-feature-settings: "halt";
+}
+
+.vsp-h2 {
+  font-weight: 500;
+  color: #111;
+  -webkit-text-stroke: .012em;
+}
+
+.vsp-hd {
+  color: #111;
+}
+
+.vsp-tx {
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.vs-poster-feat .vsp-lede {
+  font-weight: 400;
+  color: #111;
+}
+
+.vs-poster-feat .vsp-bar {
+  background: #141414;
+}
+
+.vsp-note {
+  font-weight: 400;
+  color: #5d636e;
+}
+
+.vsp-halt {
+  font-feature-settings: "halt";
+}
+
+.vsp-bar {
+  background: #45484d;
+}
+
+/* 適用對象：守護肌膚素顏美（vs-target） */
+.vsp-pill {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 0 .12em .6em;
+  border-radius: 999px;
+  background: #0b0b0b;
+  color: #fff;
+  font-weight: 700;
+}
+
+.vs-poster .vsp-ck {
+  flex: none;
+  display: block;
+  width: 1.064em;
+  height: auto;
+  margin-right: .43em;
+}
+
+.vsp-pname {
+  font-weight: 500;
+  -webkit-text-stroke: .02em;
+}
+
+.vsp-pname b {
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+.vsp-pfull i {
+  letter-spacing: .12em;
+}
+
+.vsp-foot {
+  font-weight: 500;
 }
 
 .vs-ph {
@@ -3898,39 +3981,6 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.7;
-}
-
-.vs-checks {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 14px;
-}
-
-.vs-checks li {
-  display: grid;
-  gap: 2px;
-}
-
-.vs-check-t {
-  font-size: clamp(16px, 1.3vw, 18px);
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.vs-check-d {
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
-
-.vs-claims {
-  display: grid;
-  gap: 6px;
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink);
 }
 
 .vs-brand-txt {

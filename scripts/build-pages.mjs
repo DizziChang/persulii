@@ -650,13 +650,14 @@ function pageHTML(products, next) {
 }
 
 /* ---- 商品頁底部「下一個商品」的輪替順序 ----
-   與 /products 的商品卡順序相同：V、S 單獨頁（依 CMS 順序）→ V+S 組合 → 胺立曼，最後一個接回第一個。
+   V、S 單獨頁（依 CMS 順序）→ V+S 組合 → 胺立曼，最後一個接回第一個。
+   （2026-12-21 起 /products 的卡片改成組合在上、V、S 在下，這裡的輪替順序沒有跟著改）
    名稱與 products.html 卡片標題一致。path 是 null 的商品還沒有頁面，輪替時跳過；
    胺立曼的介紹頁做好後，把 path 填上（例如 '/products/anymen-soothing-mist'）就會自動加入。 */
 function productNav(products) {
   return products.map((p) => ({ path: singlePathOf(p), name: p.en + ' ' + p.name })).concat([
     { path: PAGE_PATH, name: '沛素 V+S雙精華組' },
-    { path: null, name: '沛素 胺立曼舒緩噴霧' }
+    { path: null, name: '【預購】沛素 胺立曼舒緩噴霧' }
   ]);
 }
 function nextOf(nav, path) {

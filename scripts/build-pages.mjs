@@ -149,7 +149,8 @@ function reviewsHTML() {
 /* ---- 圖片：填入路徑（例如 '/images/vs-gallery-1.webp'）就會顯示圖片，留空字串則顯示預留框 ----
    ratio 是預留框比例（寬/高），換上圖片後圖片以 cover 填滿同一比例 */
 const IMG = {
-  banner: 'images/pbanner-VS.webp', /* 頁首 hero banner，與 V、S 單獨頁的 banner 同尺寸（1920x1000，滿版） */
+  banner: 'images/pbanner-VS_.webp', /* 頁首 hero banner 底圖（不含手寫標語），與 V、S 單獨頁的 banner 同尺寸（1920x1000，滿版） */
+  bannerSlogan: 'images/vs-wight-slogan.webp', /* 疊在 banner 上的手寫標語（631x183 去背），載入時以手寫動畫寫出 */
   gallery: [                     /* 商品圖模組：第一張為 1:1 主圖，其餘為縮圖 */
     { src: '/images/product-vs-01.webp', alt: '沛素 V+S 商品介紹圖 1' },
     { src: '/images/product-vs-02.webp', alt: '沛素 V+S 商品介紹圖 2' },
@@ -286,8 +287,7 @@ const POSTERS = [
       { tag: 'p', cls: 'vsp-dot', x: 67.7, y: 52.07, fs: 5.25, t: '暗沉' },
       { tag: 'p', cls: 'vsp-dot', x: 67.4, y: 66.22, fs: 5.25, t: '鬆弛' },
       { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 78.97, fs: 4.25, t: '紫外線、環境刺激傷害肌膚' },
-      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 83.42, fs: 4.25, t: '膠原蛋白合成效率下降' },
-      { tag: 'p', cls: 'vsp-end', x: 67.9, y: 89.92, fs: 5.6, t: '肌膚悄悄變化' }
+      { tag: 'p', cls: 'vsp-cause', x: 67.8, y: 83.42, fs: 4.25, t: '膠原蛋白合成效率下降' }
     ]
   }
 ];
@@ -388,9 +388,15 @@ function sectionHeadHTML(title, big) {
    IMG.banner 留空時顯示同尺寸的預留框 ---- */
 function bannerHTML() {
   const alt = '沛素 V+S 胜肽賦活精華';
+  /* 手寫標語：位置與大小對齊設計稿 pbanner-VS.webp（在 1920x1000 上位於 x651、y153，原寸 631x183），
+     用百分比定位，任何寬度都維持同一位置。js/main.js 的 initHandwriting() 會把它逐筆寫出來 */
+  const slogan = IMG.bannerSlogan
+    ? '<img class="pbanner-slogan" data-handwrite src="' + attr(asset(IMG.bannerSlogan)) + '" alt="肌膚的修護和保護，我交給沛素" width="631" height="183"'
+      + ' style="left:' + (651 / 1920 * 100).toFixed(3) + '%;top:' + (153 / 1000 * 100).toFixed(2) + '%;width:' + (631 / 1920 * 100).toFixed(3) + '%">'
+    : '';
   return '<div class="pbanner-wrap">'
     + (IMG.banner
-      ? '<img class="pbanner" src="' + attr(asset(IMG.banner)) + '" alt="' + alt + '">'
+      ? '<div class="pbanner-stage"><img class="pbanner" src="' + attr(asset(IMG.banner)) + '" alt="' + alt + '">' + slogan + '</div>'
       : '<div class="pbanner vs-ph" style="aspect-ratio:1920 / 1000;background:var(--paper)" role="img" aria-label="' + alt + '（圖片準備中）">'
         + '<span class="vs-ph-t">Hero Banner<br><small>圖片預留 1920:1000</small></span></div>')
     + '</div>';

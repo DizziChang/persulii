@@ -1133,6 +1133,172 @@ function initAboutImgPin() {
   applyVisual();
 }
 
+/* ---- 手寫標語動畫（img[data-handwrite]，目前用在 V+S 頁 banner 的手寫標語） ----
+   標語是一張去背圖，沒有筆畫資料，所以在瀏覽器裡現算：
+   1. 把有墨跡的像素分成一塊塊相連的筆畫，依「先上排後下排、由左而右、字內先左上」排出書寫順序；
+   2. 每一筆從左上角的起筆點沿著筆畫往外推進（測地距離），算出每個像素「被寫到」的時間；
+   3. 用 canvas 逐格把已寫到的像素顯示出來，寫完再換回原本的 <img>。
+   沒有 JS、或使用者開了「減少動態效果」時，直接顯示完整標語（見 main.css 的 .pbanner-slogan）。 */
+function initHandwriting() {
+  var imgs = document.querySelectorAll('img[data-handwrite]');
+  if (!imgs.length) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  imgs.forEach(function (img) {
+    /* CSS 的保險動畫已經讓標語出現（JS 太晚才執行），就不要再藏起來重寫 */
+    if (reduce || !window.requestAnimationFrame || parseFloat(getComputedStyle(img).opacity) > 0.01) {
+      img.classList.add('hw-done');
+      return;
+    }
+    img.classList.add('hw-ready');
+    var bg = img.parentNode.querySelector('.pbanner');
+    var fail = function () { img.classList.remove('hw-ready'); img.classList.add('hw-done'); };
+
+    whenLoaded(img, function () {
+      whenLoaded(bg, function () {
+        whenVisible(img, function () {
+          setTimeout(function () {
+            try { writeOut(img); } catch (e) { console.error(e); fail(); }
+          }, 350);
+        });
+      });
+    }, fail);
+  });
+
+  function whenLoaded(el, cb, onError) {
+    if (!el || (el.complete && el.naturalWidth)) { cb(); return; }
+    el.addEventListener('load', cb, { once: true });
+    el.addEventListener('error', onError || cb, { once: true });
+  }
+
+  function whenVisible(el, cb) {
+    if (!('IntersectionObserver' in window)) { cb(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); cb(); }
+    }, { threshold: 0.3 });
+    io.observe(el);
+  }
+
+  function writeOut(img) {
+    var W = img.naturalWidth, H = img.naturalHeight, N = W * H;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    cv.className = 'pbanner-hw';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.left = img.style.left; cv.style.top = img.style.top; cv.style.width = img.style.width;
+    var ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    var src = ctx.getImageData(0, 0, W, H).data;
+    var A = new Uint8Array(N), i;
+    for (i = 0; i < N; i++) A[i] = src[i * 4 + 3];
+
+    /* 1. 相連墨跡分塊（8 方向） */
+    var label = new Int32Array(N).fill(-1), queue = new Int32Array(N), comps = [];
+    for (i = 0; i < N; i++) {
+      if (A[i] < 8 || label[i] >= 0) continue;
+      var c = { id: comps.length, px: [], minX: W, maxX: 0, minY: H, maxY: 0 };
+      var head = 0, tail = 0;
+      queue[tail++] = i; label[i] = c.id;
+      while (head < tail) {
+        var p = queue[head++], x = p % W, y = (p - x) / W;
+        c.px.push(p);
+        if (x < c.minX) c.minX = x; if (x > c.maxX) c.maxX = x;
+        if (y < c.minY) c.minY = y; if (y > c.maxY) c.maxY = y;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          var q = ny * W + nx;
+          if (A[q] >= 8 && label[q] < 0) { label[q] = c.id; queue[tail++] = q; }
+        }
+      }
+      comps.push(c);
+    }
+
+    /* 2. 分行：在中段找墨跡最少的那一列當行距 */
+    var rowInk = new Uint32Array(H), y0;
+    for (i = 0; i < N; i++) if (A[i] >= 60) rowInk[(i / W) | 0]++;
+    var split = H, best = Infinity, peak = 0;
+    for (y0 = 0; y0 < H; y0++) peak = Math.max(peak, rowInk[y0]);
+    for (y0 = Math.round(H * 0.3); y0 < Math.round(H * 0.7); y0++) if (rowInk[y0] < best) { best = rowInk[y0]; split = y0; }
+    if (best > peak * 0.2) split = H; /* 中間沒有明顯行距 → 當成一行 */
+
+    /* 3. 排書寫順序：行 → 字（欄位重疊的筆畫算同一個字）→ 字內左上先寫 */
+    var lines = [[], []];
+    comps.forEach(function (c) { lines[(c.minY + c.maxY) / 2 < split ? 0 : 1].push(c); });
+    var order = [];
+    lines.forEach(function (line, li) {
+      line.sort(function (a, b) { return a.minX - b.minX; });
+      var chars = [];
+      line.forEach(function (c) {
+        var ch = chars[chars.length - 1];
+        if (ch && c.minX <= ch.maxX + 2) { ch.comps.push(c); ch.maxX = Math.max(ch.maxX, c.maxX); }
+        else chars.push({ comps: [c], maxX: c.maxX });
+      });
+      chars.forEach(function (ch, ci) {
+        ch.comps.sort(function (a, b) { return (a.minY + a.minX * 0.5) - (b.minY + b.minX * 0.5); });
+        ch.comps.forEach(function (c, k) { c.gap = k ? 'stroke' : (ci ? 'char' : (li ? 'line' : 'start')); order.push(c); });
+      });
+    });
+
+    /* 4. 每一筆從左上起筆點往外推進，記錄距離 */
+    var dist = new Float32Array(N), seen = new Uint8Array(N);
+    order.forEach(function (c) {
+      var start = c.px[0], bestK = Infinity;
+      c.px.forEach(function (p) {
+        if (A[p] < 60) return;
+        var x = p % W, k = x + (p - x) / W;
+        if (k < bestK) { bestK = k; start = p; }
+      });
+      var head = 0, tail = 0;
+      queue[tail++] = start; seen[start] = 1; dist[start] = 0; c.len = 0;
+      while (head < tail) {
+        var p = queue[head++], x = p % W, y = (p - x) / W;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          var q = ny * W + nx;
+          if (seen[q] || label[q] !== c.id) continue;
+          seen[q] = 1; dist[q] = dist[p] + 1; queue[tail++] = q;
+          if (dist[q] > c.len) c.len = dist[q];
+        }
+      }
+    });
+
+    /* 5. 換算成時間，整段長度固定在 TOTAL 毫秒 */
+    var MSPX = 4, GAP = { start: 0, stroke: 60, char: 130, line: 320 }, TOTAL = 3600, FEATHER = 90;
+    var t = 0;
+    order.forEach(function (c) { t += GAP[c.gap]; c.t0 = t; t += c.len * MSPX; });
+    var scale = TOTAL / Math.max(t, 1);
+    var ink = [], T = [];
+    order.forEach(function (c) {
+      c.px.forEach(function (p) { ink.push(p); T.push((c.t0 + dist[p] * MSPX) * scale); });
+    });
+    var n = ink.length, inkIdx = Int32Array.from(ink), when = Float32Array.from(T);
+
+    var out = ctx.createImageData(W, H), od = out.data;
+    for (i = 0; i < N; i++) { od[i * 4] = src[i * 4]; od[i * 4 + 1] = src[i * 4 + 1]; od[i * 4 + 2] = src[i * 4 + 2]; od[i * 4 + 3] = 0; }
+    ctx.clearRect(0, 0, W, H);
+    img.parentNode.insertBefore(cv, img.nextSibling);
+
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var el = now - t0;
+      for (var j = 0; j < n; j++) {
+        var f = (el - when[j]) / FEATHER;
+        var p = inkIdx[j];
+        od[p * 4 + 3] = f <= 0 ? 0 : f >= 1 ? A[p] : A[p] * f;
+      }
+      ctx.putImageData(out, 0, 0);
+      if (el < TOTAL + FEATHER) { requestAnimationFrame(frame); return; }
+      img.classList.remove('hw-ready');
+      img.classList.add('hw-done');
+      requestAnimationFrame(function () { cv.remove(); });
+    }
+    requestAnimationFrame(frame);
+  }
+}
+
 /* ---- 標題捲動載入動畫（含日後動態插入的標題） ---- */
 function initScrollReveal() {
   var SELECTOR = 'h1, h2, h3, .pfeature-row, .pcard';
@@ -1288,6 +1454,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initStickyCta();
   initVsGallery();
   initScrollReveal();
+  initHandwriting();
   initHeroScroll();
   initAboutImgPin();
   initShareButtons();

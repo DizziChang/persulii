@@ -792,6 +792,46 @@ h3.in-view {
   height: auto
 }
 
+/* V+S 頁 banner 的手寫標語：疊在底圖上，位置用百分比（由 build-pages.mjs 寫在 style），任何寬度都不跑位。
+   JS（initHandwriting）接手時加 .hw-ready 先藏起來，用 canvas 逐筆寫完再加 .hw-done 換回原圖。
+   沒有 JS 時靠 pbanner-slogan-show 在 2.5 秒後直接淡入，確保標語一定看得到 */
+.pbanner-stage {
+  position: relative
+}
+
+.pbanner-slogan,
+.pbanner-hw {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none
+}
+
+.pbanner-slogan {
+  opacity: 0;
+  animation: pbanner-slogan-show .6s 2.5s forwards
+}
+
+.pbanner-slogan.hw-ready {
+  animation: none
+}
+
+.pbanner-slogan.hw-done {
+  opacity: 1;
+  animation: none
+}
+
+@keyframes pbanner-slogan-show {
+  to { opacity: 1 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbanner-slogan {
+    opacity: 1;
+    animation: none
+  }
+}
+
 /* hero */
 .hero {
   position: relative;
@@ -3559,12 +3599,6 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 .vs-poster-skin .vsp-cause {
   letter-spacing: .04em;
   font-feature-settings: "halt";
-  color: #1a1a1a;
-}
-
-.vs-poster-skin .vsp-end {
-  font-weight: 300;
-  letter-spacing: .04em;
   color: #1a1a1a;
 }
 

@@ -13,6 +13,7 @@ CLAUDE.md
 scripts/
 docs/
 worker/
+migrations/
 wrangler.jsonc
 部署方案規劃.md
 退換貨政策草稿.md

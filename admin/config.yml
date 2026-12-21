@@ -37,10 +37,11 @@ collections:
               - { name: tagline, label: 一句話賣點, widget: string }
               - { name: homeDescription, label: 首頁產品說明, widget: text, required: false }
               - name: homeBundles
-                label: 首頁組合售價
+                label: 組合售價（首頁、商品頁、購物車共用）
                 widget: list
                 required: false
                 fields:
+                  - { name: sku, label: "商品代碼（vs／vv／ss）", widget: string, hint: "購物車與訂單用的代碼，請勿修改" }
                   - { name: name, label: 組合名稱, widget: string }
                   - { name: contents, label: 組合內容（容量與瓶數）, widget: string }
                   - { name: price, label: "售價（例如 6,800）", widget: string }

@@ -227,23 +227,23 @@ function productCardHTML(p, mediaH, imgOverride, ctaText, isHome) {
   var alt = p.en + ' ' + p.name;
   var bundles = isHome && p.homeBundles && p.homeBundles.length
     ? '<ul class="home-product-bundles">' + p.homeBundles.map(function (b) {
-      return '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span></li>';
+      return '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span>'
+        + '<button type="button" class="btn ghost add-cart sm" data-add-cart="' + b.sku + '" data-name="' + b.name + '" aria-label="把' + b.name + '加入購物車">加入購物車</button></li>';
     }).join('') + '</ul>' : '';
-  var cta = isHome
-    ? '<a href="' + productPath(p) + '" class="btn ghost">了解更多</a>'
-      + '<a href="https://lin.ee/ZiwmByI" class="btn home-product-buy" target="_blank" rel="noopener" data-cta="HOME_' + p.code + '" data-cta-loc="home_product">洽詢購買</a>'
-    : (ctaText ? '<span class="btn ghost">' + ctaText + '</span>' : '<span class="tlink">了解更多 →</span>');
+  /* 首頁卡不放「了解更多」：點圖片或標題進商品頁 */
+  var cta = isHome ? '' : '<div class="mt16">'
+    + (ctaText ? '<span class="btn ghost">' + ctaText + '</span>' : '<span class="tlink">了解更多 →</span>') + '</div>';
   return (isHome ? '<article class="pcard"><a href="' + productPath(p) + '">' : '<a href="' + productPath(p) + '" class="pcard">')
     + '<div class="media product"' + (img ? '' : ' data-mono="' + p.code + '"') + h + '>'
     + (img ? '<img class="media-img" src="' + asset(img) + '" alt="' + alt + '" loading="lazy">' : '')
     + (p.hoverImg ? '<div class="media-hover"><img src="' + asset(p.hoverImg) + '" alt="' + alt + ' 特寫" loading="lazy"></div>' : '')
     + (p.hoverTitle ? '<div class="media-cap"><span class="media-cap-t">' + p.hoverTitle + '</span><span class="media-cap-d">' + p.hoverDesc + '</span></div>' : '')
     + '</div>'
-    + '<h3 class="h3 mt24">' + p.en + ' ' + p.name + '</h3>'
+    + '<h3 class="h3 mt24"><span class="pcard-name">' + p.en + ' ' + p.name + '</span></h3>'
     + (isHome ? '</a>' : '')
     + '<p class="body mt8">' + (isHome ? nl2br(p.homeDescription || p.tagline) : p.tagline) + '</p>'
     + bundles
-    + '<div class="' + (isHome ? 'home-product-actions ' : '') + 'mt16">' + cta + '</div>'
+    + cta
     + (isHome ? '</article>' : '</a>');
 }
 

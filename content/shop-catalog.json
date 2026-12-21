@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "sku": "vs",
+      "name": "沛素V+S精華組",
+      "contents": "V 精華 35ml × 1 瓶＋S 精華 35ml × 1 瓶",
+      "price": 6800,
+      "unit": "組",
+      "img": "/images/product-vs-01.webp",
+      "url": "/products/vs-essences"
+    },
+    {
+      "sku": "ss",
+      "name": "沛素S+S精華組",
+      "contents": "S 精華 35ml × 2 瓶",
+      "price": 5568,
+      "unit": "組",
+      "img": "/images/pcard_S.webp",
+      "url": "/products/s-essence"
+    },
+    {
+      "sku": "vv",
+      "name": "沛素V+V精華組",
+      "contents": "V 精華 35ml × 2 瓶",
+      "price": 7888,
+      "unit": "組",
+      "img": "/images/pcard_V.webp",
+      "url": "/products/v-essence"
+    },
+    {
+      "sku": "anymen",
+      "name": "【預購】沛素 胺立曼舒緩噴霧",
+      "contents": "舒緩噴霧 × 1 瓶",
+      "price": 1980,
+      "unit": "瓶",
+      "preorder": "預計 2027/1/15 出貨",
+      "img": "/images/anymen-soothing-mist.webp",
+      "url": "/products#bundles"
+    }
+  ]
+}

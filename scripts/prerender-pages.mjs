@@ -17,6 +17,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addCartHTML, cardBuyHTML, purchaseOffers } from './single-product-pages.mjs';
+import { OTHER_ITEMS } from './shop-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://persulii.com.tw';
@@ -38,23 +40,22 @@ function cardHTML(p, img, cta, isHome) {
   const alt = p.en + ' ' + p.name;
   const bundles = isHome && p.homeBundles && p.homeBundles.length
     ? '<ul class="home-product-bundles">' + p.homeBundles.map((b) =>
-      '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span></li>'
+      '<li><span>' + b.name + '</span><span class="home-product-price">售價NT$ ' + b.price + '</span>' + addCartHTML(b, 'sm') + '</li>'
     ).join('') + '</ul>' : '';
-  const actions = isHome
-    ? '<a href="' + productPath(p) + '" class="btn ghost">了解更多</a>'
-      + '<a href="https://lin.ee/ZiwmByI" class="btn home-product-buy" target="_blank" rel="noopener" data-cta="HOME_' + p.code + '" data-cta-loc="home_product">洽詢購買</a>'
-    : (cta ? '<span class="btn ghost">' + cta + '</span>' : '<span class="tlink">了解更多 →</span>');
+  /* 首頁卡不放「了解更多」：點圖片或標題進商品頁 */
+  const actions = isHome ? '' : '<div class="mt16">'
+    + (cta ? '<span class="btn ghost">' + cta + '</span>' : '<span class="tlink">了解更多 →</span>') + '</div>';
   return (isHome ? '<article class="pcard"><a href="' + productPath(p) + '">' : '<a href="' + productPath(p) + '" class="pcard">')
     + '<div class="media product"' + (img ? '' : ' data-mono="' + p.code + '"') + '>'
     + (img ? '<img class="media-img" src="' + asset(img) + '" alt="' + alt + '" loading="lazy">' : '')
     + (p.hoverImg ? '<div class="media-hover"><img src="' + asset(p.hoverImg) + '" alt="' + alt + ' 特寫" loading="lazy"></div>' : '')
     + (p.hoverTitle ? '<div class="media-cap"><span class="media-cap-t">' + p.hoverTitle + '</span><span class="media-cap-d">' + p.hoverDesc + '</span></div>' : '')
     + '</div>'
-    + '<h3 class="h3 mt24">' + p.en + ' ' + p.name + '</h3>'
+    + '<h3 class="h3 mt24"><span class="pcard-name">' + p.en + ' ' + p.name + '</span></h3>'
     + (isHome ? '</a>' : '')
     + '<p class="body mt8">' + (isHome ? nl2br(p.homeDescription || p.tagline) : p.tagline) + '</p>'
     + bundles
-    + '<div class="' + (isHome ? 'home-product-actions ' : '') + 'mt16">' + actions + '</div>'
+    + actions
     + (isHome ? '</article>' : '</a>');
 }
 
@@ -130,7 +131,6 @@ edit('index.html', (h) => {
    上方 V+S 組合與胺立曼的卡片（#bundles）是手寫的，四張卡共用同一套結構與 .shop-card 樣式，
    改版型時兩邊要一起改。價格顯示該產品的兩瓶組合價（content/products.json 的 homeBundles） */
 const LIST_PRICE_BUNDLE = { 'V-essence': '沛素V+V精華組', 'S-essence': '沛素S+S精華組' };
-const LINE_ICON = '<svg class="line-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.7 8.4.34.07.8.22.92.51.1.27.07.68.03.95l-.15.9c-.04.27-.21 1.05.92.57 1.13-.47 6.07-3.57 8.28-6.12 1.53-1.66 2.3-3.36 2.3-5.21 0-4.7-4.7-8.5-10.5-8.5zM7.3 13.6H5.2a.55.55 0 0 1-.55-.55V8.9a.55.55 0 0 1 1.1 0v3.6h1.55a.55.55 0 0 1 0 1.1zm1.9-.55a.55.55 0 0 1-1.1 0V8.9a.55.55 0 0 1 1.1 0v4.15zm5.1 0a.55.55 0 0 1-.99.33l-2.06-2.8v2.47a.55.55 0 0 1-1.1 0V8.9a.55.55 0 0 1 .99-.33l2.06 2.8V8.9a.55.55 0 0 1 1.1 0v4.15zm3.5-2.63a.55.55 0 0 1 0 1.1h-1.55v.98h1.55a.55.55 0 0 1 0 1.1h-2.1a.55.55 0 0 1-.55-.55V8.9c0-.3.25-.55.55-.55h2.1a.55.55 0 0 1 0 1.1h-1.55v.97h1.55z"/></svg>';
 function shopCardHTML(p) {
   const bundle = (p.homeBundles || []).find((b) => b.name === LIST_PRICE_BUNDLE[p.id]);
   if (!bundle) throw new Error('products.html 找不到 ' + p.id + ' 的組合價：' + LIST_PRICE_BUNDLE[p.id]);
@@ -142,15 +142,24 @@ function shopCardHTML(p) {
     + (p.hoverImg ? '<div class="media-hover"><img src="' + asset(p.hoverImg) + '" alt="' + alt + ' 特寫" loading="lazy"></div>' : '')
     + (p.hoverTitle ? '<div class="media-cap"><span class="media-cap-t">' + p.hoverTitle + '</span><span class="media-cap-d">' + p.hoverDesc + '</span></div>' : '')
     + '</div>'
-    + '<h3 class="h3 mt24">' + alt + '</h3></a>'
+    + '<h3 class="h3 mt24"><span class="pcard-name">' + alt + '</span></h3></a>'
     + '<p class="body mt8">' + p.tagline + '</p>'
     + '<p class="bundle-price"><span class="bundle-cur">NT$</span> ' + bundle.price + '<span class="shop-card-unit">/組</span></p>'
-    + '<div class="bundle-actions"><a class="btn ghost" href="' + productPath(p) + '">瞭解更多</a>'
-    + '<a class="btn line-cta solid" href="https://lin.ee/ZiwmByI" target="_blank" rel="noopener" data-cta="' + p.code + p.code + '02" data-cta-loc="products_bundle">'
-    + LINE_ICON + '<span>洽詢購買</span></a></div>'
+    + '<div class="bundle-actions">' + cardBuyHTML(bundle) + '</div>'
     + '</article>';
 }
-edit('products.html', (h) => fill(h, 'product-list', products.map(shopCardHTML).join(''), 'products.html'));
+edit('products.html', (h) => {
+  const vs = purchaseOffers(products).find((o) => o.sku === 'vs');
+  if (!vs) throw new Error('products.html 找不到 V+S 組合價');
+  h = fill(h, 'vs-price', vs.price, 'products.html');
+  h = fill(h, 'vs-cart', cardBuyHTML(vs), 'products.html');
+  const anymen = OTHER_ITEMS.find((o) => o.sku === 'anymen');
+  h = fill(h, 'anymen-name', anymen.name, 'products.html');
+  h = fill(h, 'anymen-price', anymen.price, 'products.html');
+  h = fill(h, 'anymen-preorder', anymen.preorder ? '<span class="shop-card-preorder">' + anymen.preorder + '</span>' : '', 'products.html');
+  h = fill(h, 'anymen-cart', cardBuyHTML(anymen), 'products.html');
+  return fill(h, 'product-list', products.map(shopCardHTML).join(''), 'products.html');
+});
 
 /* 關於 */
 const about = json('about-sections.json');

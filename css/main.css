@@ -505,6 +505,31 @@ h3.in-view {
   transform: scale(1.06)
 }
 
+/* 商品卡標題的底線：滑過卡片時由左畫到右，離開時收回左邊。
+   用背景畫線而不是 border，標題折成兩行時會一行接一行畫 */
+.pcard-name {
+  padding-bottom: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .5s ease
+}
+
+/* 觸控裝置點過後 hover 會卡住，所以只在有滑鼠時播放 */
+@media (hover: hover) {
+  .pcard:hover .pcard-name {
+    background-size: 100% 1px
+  }
+}
+
+.pcard a:focus-visible .pcard-name {
+  background-size: 100% 1px
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard-name {
+    transition: none
+  }
+}
+
 .pcard .media::before,
 .pfeature .media::before {
   content: '';
@@ -734,39 +759,6 @@ h3.in-view {
   cursor: pointer
 }
 
-.nav .header-cta,
-.mmenu .header-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  border-color: #000;
-  color: #fff;
-  min-height: 44px;
-  padding: 10px 24px;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.4;
-  white-space: nowrap
-}
-
-.nav .header-cta:hover,
-.nav .header-cta:focus-visible,
-.mmenu .header-cta:hover,
-.mmenu .header-cta:focus-visible {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff
-}
-
-.nav .header-cta::after {
-  content: none
-}
-
-.mmenu .header-cta {
-  margin-top: 16px
-}
-
 /* page header */
 .pagehead {
   background: var(--bg);
@@ -979,35 +971,6 @@ h3.in-view {
   white-space: nowrap;
 }
 
-.home-product-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.home-product-actions .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 8px 16px;
-}
-
-.pfeature-row .btn.home-product-buy {
-  background: #fff;
-  border-color: #fff;
-  color: #000;
-}
-
-.pfeature-row .btn.home-product-buy:hover,
-.pfeature-row .btn.home-product-buy:focus-visible {
-  background: var(--bg2);
-  border-color: var(--bg2);
-  color: #000;
-}
-
 /* 商品頁購買方式與售價直接顯示，不依賴 JavaScript。 */
 .product-purchase {
   background: #eaedf1;
@@ -1057,13 +1020,6 @@ h3.in-view {
 .product-purchase-table .product-purchase-amount {
   white-space: nowrap;
   font-weight: 500;
-}
-
-.product-purchase-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 24px;
 }
 
 @media (max-width: 560px) {
@@ -2032,10 +1988,6 @@ h3.in-view {
   .pfeature-row .pcard {
     order: 1;
     text-align: center;
-  }
-
-  .home-product-actions {
-    justify-content: center;
   }
 
   .pfeature-row .pfeature-video {
@@ -4065,11 +4017,6 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   margin-left: 2px;
 }
 
-.btn.line-cta.vs-buy {
-  width: 100%;
-  padding: 14px 16px;
-}
-
 .vs-buy-note {
   color: var(--ink-soft);
 }
@@ -4297,4 +4244,628 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   font-weight: 500;
   line-height: 1.7;
   color: var(--ink);
+}
+
+/* ============================================================
+   購物車與結帳（js/shop.js）
+   ============================================================ */
+.btn.sm {
+  padding: 6px 12px;
+  font-size: 13px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+/* 頁首購物車圖示：桌機在選單裡，手機固定在右側（漢堡選單在左側） */
+.cart-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+}
+
+.cart-link svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cart-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.nav a.cart-link {
+  display: inline-flex;
+  padding: 0;
+  margin: 0 -10px 0 -14px; /* 右側抵銷按鈕內距，讓圖示對齊版面右緣 */
+}
+
+.nav a.cart-link::after {
+  content: none;
+}
+
+.cart-link.mob {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .cart-link.mob {
+    display: inline-flex;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* 加入購物車提示 */
+.cart-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .16);
+  font-size: 15px;
+  line-height: 1.6;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .25s ease, transform .25s ease, visibility 0s .25s;
+}
+
+.cart-toast.show {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.cart-toast p {
+  flex: 1;
+}
+
+.cart-toast b {
+  font-weight: 500;
+}
+
+.cart-toast p a {
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .cart-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-toast,
+  .cart-toast.show {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* 商品頁的加入購物車按鈕 */
+.product-purchase-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.product-purchase-buy span {
+  white-space: nowrap;
+}
+
+.vs-set-head .vs-set-price {
+  margin-left: auto;
+}
+
+.vs-set-head {
+  align-items: center;
+}
+
+.home-product-bundles li {
+  align-items: center;
+}
+
+.home-product-bundles li > span:first-child {
+  margin-right: auto;
+}
+
+/* 觸控裝置點過後 hover 會卡住，框線按鈕會一直停在填滿的樣子，所以取消 */
+@media (hover: none) {
+  .btn.add-cart:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .pfeature-row .btn.add-cart:hover {
+    background: transparent;
+    color: #fff;
+  }
+}
+
+@media (max-width: 560px) {
+  .product-purchase-buy {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* 名稱與售價上下排，按鈕靠右 */
+  .vs-set-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+  }
+
+  .vs-set-head .vs-set-price {
+    grid-row: 2;
+    margin-left: 0;
+  }
+
+  .vs-set-head .add-cart,
+  .home-product-bundles .add-cart {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .home-product-bundles li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    text-align: left;
+  }
+
+  .btn.sm {
+    min-height: 40px;
+  }
+}
+
+/* 購物車、結帳、完成頁版面 */
+.shop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.shop-h {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.shop-summary {
+  position: sticky;
+  top: 120px;
+  padding: 28px;
+  background: #f6f7f8;
+}
+
+.shop-totals {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.shop-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.shop-totals .shop-total {
+  align-items: baseline;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #d9dcdf;
+  color: var(--ink);
+}
+
+.shop-total dd {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.btn.shop-main-btn {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px 16px;
+  text-align: center;
+}
+
+.btn.shop-main-btn:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.shop-back {
+  display: block;
+  margin-top: 8px;
+  padding: 10px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.shop-empty {
+  padding: clamp(24px, 6vw, 72px) 0;
+  text-align: center;
+}
+
+.cart-lines {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto 110px;
+  gap: 4px 20px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-img {
+  grid-row: 1 / 3;
+}
+
+.cart-img img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  background: #f6f7f8;
+}
+
+.cart-info {
+  grid-row: 1 / 3;
+}
+
+.cart-name {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.cart-contents,
+.cart-unit {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.cart-qty {
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d0d3d6;
+  border-radius: 2px;
+}
+
+.cart-qty button {
+  width: 40px;
+  height: 40px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.cart-qty button:disabled {
+  color: #c4c7ca;
+  cursor: default;
+}
+
+.cart-qty span {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-sub {
+  align-self: end;
+  text-align: right;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cart-remove {
+  align-self: start;
+  justify-self: end;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--mid-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.preorder-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #97352b;
+}
+
+.split-ship {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.split-ship b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* 結帳表單 */
+.checkout-block + .checkout-block {
+  margin-top: 40px;
+}
+
+.checkout-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.field .opt {
+  font-size: 13px;
+  color: var(--mid-text);
+}
+
+.checkout-form .field input,
+.checkout-form .field textarea {
+  font-size: 16px; /* 小於 16px 時 iPhone 點進欄位會自動放大畫面 */
+  border-color: #cfd2d5;
+}
+
+.checkout-form .field input:focus,
+.checkout-form .field textarea:focus {
+  border-color: var(--ink);
+}
+
+.checkout-form .field.invalid input,
+.checkout-form .field.invalid textarea {
+  border-color: #b5544a;
+}
+
+.pay-option {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+
+.pay-option p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.field label.agree {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.checkout-form .field .agree input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  accent-color: var(--ink);
+}
+
+.agree a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 機器人才會填的欄位 */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+}
+
+.checkout-status {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #fbeceb;
+  color: #97352b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.checkout-status[hidden] {
+  display: none;
+}
+
+.summary-lines {
+  list-style: none;
+  margin-top: 16px;
+}
+
+.summary-lines li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  font-size: 15px;
+}
+
+.summary-lines li > span:last-child {
+  white-space: nowrap;
+}
+
+.summary-lines img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.summary-name {
+  flex: 1;
+}
+
+.summary-name small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* 訂單完成 */
+.order-done {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.done-no {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.done-box {
+  margin-top: 32px;
+  padding: clamp(20px, 3vw, 32px);
+  background: #f6f7f8;
+}
+
+.bank-info {
+  margin-top: 12px;
+}
+
+.bank-info > div {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid #dfe2e5;
+}
+
+.bank-info > div:last-child {
+  border-bottom: 0;
+}
+
+.bank-info dt {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.bank-info dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 6px 0;
+}
+
+.bank-info b {
+  white-space: nowrap; /* 帳號不可斷行，避免看漏最後一碼 */
+  font-size: clamp(15px, 4.6vw, 18px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-summary {
+    position: static;
+    padding: 22px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cart-line {
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    gap: 12px 14px;
+  }
+
+  .cart-img {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .cart-img img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .cart-info {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  .cart-qty {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .cart-sub {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .cart-remove {
+    grid-column: 3;
+    grid-row: 3;
+    margin-top: -12px;
+  }
+
+  .checkout-row {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-info > div {
+    grid-template-columns: 68px 1fr;
+  }
 }

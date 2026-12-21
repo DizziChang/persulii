@@ -16,6 +16,7 @@
    才輪得到判斷網域要不要擋。
    ============================================================ */
 
+import { handleApi } from './api/index.js';
 import { LOGO_DATA_URI, LOGO_H, LOGO_W } from './logo-data.js';
 
 /* 維護模式總開關 */
@@ -30,8 +31,9 @@ function isTestHost(hostname) {
 }
 
 /* 維護期間在正式網址上仍要放行的路徑：
-   /admin — Sveltia CMS 後台，維護期間還是要能改內容 */
-const ALLOW_PREFIXES = ['/admin'];
+   /admin、/api/admin — Sveltia CMS 後台與訂單後台，維護期間還是要能改內容、處理訂單
+   （客人結帳用的 /api/orders 不放行，維護期間不收新訂單） */
+const ALLOW_PREFIXES = ['/admin', '/api/admin'];
 
 /* 後台不給搜尋引擎收錄 */
 const NOINDEX_PREFIXES = ['/admin'];
@@ -47,6 +49,9 @@ export default {
     if (MAINTENANCE && !isTestHost(url.hostname) && !isAllowedPath(url.pathname)) {
       return maintenanceResponse();
     }
+
+    /* 購物車結帳與訂單後台（worker/api/） */
+    if (url.pathname.startsWith('/api/')) return handleApi(request, env);
 
     /* 舊版 .html 網址一律 301 永久轉到乾淨網址（/contact.html → /contact、/index.html → /）。
        靜態資源伺服器預設只回 307 暫時轉址，搜尋引擎不會把舊網址的權重轉給新網址，

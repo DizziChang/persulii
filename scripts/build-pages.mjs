@@ -31,9 +31,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFooters } from './site-footer.mjs';
 import {
-  singleProductPageHTML, purchaseOffers, purchaseSectionHTML, sellerSectionHTML, productVideo, VIDEO_PUBLISHED,
+  singleProductPageHTML, purchaseOffers, addCartHTML, purchaseSectionHTML, sellerSectionHTML, productVideo, VIDEO_PUBLISHED,
   pathOf as singlePathOf
 } from './single-product-pages.mjs';
+import { writeShopCatalog } from './shop-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'products');
@@ -69,7 +70,7 @@ function asset(p) {
 
 /* ---- LINE 購買 CTA ----
    2026-12-12 起所有購買按鈕統一連到官方 LINE 短網址，不再用 oaMessage 預填訊息。
-   辨識碼（P02…）仍留在 data-cta，供 GA4 line_click 區分是哪顆按鈕。 */
+   辨識碼（P03…）仍留在 data-cta，供 GA4 line_click 區分是哪顆按鈕。 */
 const LINE_ORDER_URL = 'https://lin.ee/ZiwmByI';
 const LINE_ICON_SVG = '<svg class="line-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.7 8.4.34.07.8.22.92.51.1.27.07.68.03.95l-.15.9c-.04.27-.21 1.05.92.57 1.13-.47 6.07-3.57 8.28-6.12 1.53-1.66 2.3-3.36 2.3-5.21 0-4.7-4.7-8.5-10.5-8.5zM7.3 13.6H5.2a.55.55 0 0 1-.55-.55V8.9a.55.55 0 0 1 1.1 0v3.6h1.55a.55.55 0 0 1 0 1.1zm1.9-.55a.55.55 0 0 1-1.1 0V8.9a.55.55 0 0 1 1.1 0v4.15zm5.1 0a.55.55 0 0 1-.99.33l-2.06-2.8v2.47a.55.55 0 0 1-1.1 0V8.9a.55.55 0 0 1 .99-.33l2.06 2.8V8.9a.55.55 0 0 1 1.1 0v4.15zm3.5-2.63a.55.55 0 0 1 0 1.1h-1.55v.98h1.55a.55.55 0 0 1 0 1.1h-2.1a.55.55 0 0 1-.55-.55V8.9c0-.3.25-.55.55-.55h2.1a.55.55 0 0 1 0 1.1h-1.55v.97h1.55z"/></svg>';
 function lineCtaURL() {
@@ -172,17 +173,16 @@ function imgSlot(src, label, ratio, cls) {
     + '<span class="vs-ph-t">' + label + '<br><small>圖片預留 ' + ratio.replace(' / ', ':') + '</small></span></div>';
 }
 
-/* ---- 組合方案：名稱與價格寫死在這裡。產品清單頁 products.html #bundles 另有一份，改價格時兩處一起改。
-   購買按鈕統一用 P02（不分組合），GA4 line_click 的 link_location 為 product_hero ---- */
+/* ---- 組合方案：名稱寫死在這裡，售價依 sku 取自 content/products.json 的 homeBundles。 ---- */
 const SETS = [
-  { code: 'VS02', name: 'V+S 胜肽賦活精華', price: '6,800' },
-  { code: 'VV02', name: 'VV 蜂胜肽賦活精華', price: '7,888' },
-  { code: 'SS02', name: 'SS 外泌體賦活精華', price: '5,568' }
+  { sku: 'vs', name: 'V+S 胜肽賦活精華' },
+  { sku: 'vv', name: 'VV 蜂胜肽賦活精華' },
+  { sku: 'ss', name: 'SS 外泌體賦活精華' }
 ];
 
 /* ---- 商品簡介：左側商品圖模組（1:1 主圖＋縮圖），右側組合方案選擇＋LINE 購買。
    切換主圖由 js/main.js initVsGallery() 處理 ---- */
-function overviewHTML() {
+function overviewHTML(products) {
   const g = IMG.gallery;
   const main = '<div class="vs-gallery-main">'
     + g.map((im, i) => '<div class="vs-gallery-slide' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '" aria-hidden="' + (i === 0 ? 'false' : 'true') + '">'
@@ -200,10 +200,15 @@ function overviewHTML() {
   const sets = '<div class="vs-ov-block">'
     + '<p class="vs-ov-sub">組合方案</p>'
     + '<ul class="vs-sets">'
-    + SETS.map((s) => '<li class="vs-set">'
-      + '<div class="vs-set-head"><span class="vs-set-name">' + s.name + '</span>'
-      + '<span class="vs-set-price"><span class="vs-set-cur">NT$</span>' + s.price + '<small>/組</small></span></div>'
-      + '</li>').join('')
+    + SETS.map((s) => {
+      const offer = purchaseOffers(products).find((o) => o.sku === s.sku);
+      if (!offer) throw new Error('V+S 頁組合方案找不到售價：' + s.sku);
+      return '<li class="vs-set">'
+        + '<div class="vs-set-head"><span class="vs-set-name">' + s.name + '</span>'
+        + '<span class="vs-set-price"><span class="vs-set-cur">NT$</span>' + offer.price + '<small>/組</small></span>'
+        + addCartHTML(offer, 'sm') + '</div>'
+        + '</li>';
+    }).join('')
     + '</ul></div>';
 
   /* 產品重點（2026-12-04 改版文案；三步驟移到「商品介紹」） */
@@ -221,8 +226,7 @@ function overviewHTML() {
     + ingredients
     + sets
     + '<div class="vs-ov-block" id="product-hero-cta">'
-    + lineCtaHTML('P02', '洽詢購買', '我想購買沛素精華', 'solid vs-buy', 'product_hero')
-    + '<p class="vs-buy-note">沛素不使用任何電商通路，請透過官方 LINE 客服購買。</p>'
+    + '<p class="vs-buy-note">沛素僅在官網、官方 LINE 與合作夥伴販售，未於其他電商平台上架。</p>'
     + '</div>'
     + '</div>'
     + '</div></section>';
@@ -486,7 +490,7 @@ function detailHTML(products, next) {
   /* 麵包屑與 banner 的結構同 V、S 單獨頁，兩種頁面的頁首位置一致 */
   return '<div class="wrap"><div class="crumb"><a href="/">首頁</a> / <a href="/products">產品</a> / ' + PAGE_NAME + '</div></div>'
     + bannerHTML()
-    + overviewHTML()
+    + overviewHTML(products)
     + introHTML()
     + usageHTML()
     + skinHTML()
@@ -642,6 +646,7 @@ function pageHTML(products, next) {
   <div id="site-footer"></div>
 
   <script src="/js/components.js"></script>
+  <script src="/js/shop.js"></script>
   <script src="/js/main.js"></script>
 </body>
 
@@ -674,7 +679,8 @@ const STATIC_PAGES = [
   { path: '/products', files: ['products.html', 'content/products.json'] },
   { path: '/faq', files: ['faq.html', 'content/faq.json'] },
   { path: '/contact', files: ['contact.html', 'content/contact-channels.json', 'content/settings-contact.json'] },
-  { path: '/returns', files: ['returns.html'] }
+  { path: '/returns', files: ['returns.html'] },
+  { path: '/privacy', files: ['privacy.html'] }
 ];
 
 /* lastmod 取相關檔案最後一次 commit 的日期（Google 只在日期可信時才採用，
@@ -726,7 +732,8 @@ if (!products.length) {
 }
 
 /* 組合名稱、內容與售價缺漏或同名不一致時中止建置（單獨商品頁的購買方式表格用） */
-purchaseOffers(products);
+const offers = purchaseOffers(products);
+console.log('  ✓ content/shop-catalog.json（' + writeShopCatalog(ROOT, offers) + ' 種商品）');
 
 const seen = new Set([PAGE_SLUG]);
 for (const p of products) {

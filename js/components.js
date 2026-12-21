@@ -23,6 +23,11 @@
   var IMG_ICON_HAMBURGER = '/images/icon/hamburger.webp';
   var IMG_ICON_CLOSE = '/images/icon/close.webp';
 
+  /* 購物車圖示與數量（數量由 js/shop.js 更新）。桌機放選單裡，手機放頁首右側 */
+  var CART_LINK = function (cls) {
+    return '<a class="cart-link ' + cls + '" href="/cart" data-cart-link aria-label="購物車"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span class="cart-count" hidden></span></a>';
+  };
+
   /* ---- Header HTML ---- */
   var HEADER = `
 <header class="hdr">
@@ -36,12 +41,13 @@
       <a href="/products" data-page="products">產品</a>
       <a href="/faq"      data-page="faq">問答</a>
       <a href="/contact"  data-page="contact">通路</a>
-      <a class="btn solid header-cta" href="https://lin.ee/ZiwmByI" target="_blank" rel="noopener" data-cta="NAV01" data-cta-loc="header">洽詢購買</a>
+      ${CART_LINK('')}
     </nav>
     <button class="burger mob" id="burger" type="button"
       aria-label="開啟選單" aria-expanded="false" aria-controls="mmenu">
       <img id="burger-icon" src="${IMG_ICON_HAMBURGER}" alt="">
     </button>
+    ${CART_LINK('mob')}
   </div>
   <nav class="mmenu" id="mmenu" aria-label="行動版導覽">
     <a href="/">首頁</a>
@@ -49,7 +55,6 @@
     <a href="/products">產品</a>
     <a href="/faq">常見問答</a>
     <a href="/contact">通路</a>
-    <a class="btn solid header-cta" href="https://lin.ee/ZiwmByI" target="_blank" rel="noopener" data-cta="NAV01" data-cta-loc="header_mobile">洽詢購買</a>
   </nav>
 </header>`;
 

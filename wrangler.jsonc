@@ -20,5 +20,25 @@
   },
   "compatibility_flags": [
     "nodejs_compat"
-  ]
+  ],
+  // 官網訂單的資料庫。沿用會員系統建立的 D1，訂單放在獨立的 shop_ 資料表（migrations/0002_shop_orders.sql）。
+  // 第一次上線的步驟見 docs/shop.md。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "persulii-members",
+      "database_id": "e4d72639-cbbb-4543-a38e-24976d2cc953",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // 同一個 IP 每分鐘最多送出 10 次結帳，擋機器人灌單
+  "ratelimits": [
+    { "name": "ORDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // 訂單後台的 Cloudflare Access 設定（非機密）。
+  // 機密（PII_KEY、BANK_TRANSFER_INFO）用 npx wrangler secret put 設定，不寫進這裡：repo 是公開的。
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "persulii.cloudflareaccess.com",
+    "ACCESS_AUD": "eca8b0ef47e64d7ff90b0eb1c5301ba4041d8b80b60265f28792dd5a48651a8e"
+  }
 }

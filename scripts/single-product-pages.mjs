@@ -44,12 +44,12 @@ export function purchaseOffers(products) {
   const offers = new Map();
   for (const product of products) {
     for (const bundle of product.homeBundles || []) {
-      if (!bundle.name?.trim() || !bundle.contents?.trim() || !/^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(bundle.price)) {
-        throw new Error('商品組合缺少名稱、內容或有效售價：' + (bundle.name || product.id));
+      if (!/^[a-z0-9-]+$/.test(bundle.sku || '') || !bundle.name?.trim() || !bundle.contents?.trim() || !/^(?:[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+)$/.test(bundle.price)) {
+        throw new Error('商品組合缺少代碼、名稱、內容或有效售價：' + (bundle.name || product.id));
       }
       const previous = offers.get(bundle.name);
-      if (previous && (previous.price !== bundle.price || previous.contents !== bundle.contents)) {
-        throw new Error('同名商品組合的內容或售價不一致：' + bundle.name);
+      if (previous && (previous.sku !== bundle.sku || previous.price !== bundle.price || previous.contents !== bundle.contents)) {
+        throw new Error('同名商品組合的代碼、內容或售價不一致：' + bundle.name);
       }
       offers.set(bundle.name, bundle);
     }
@@ -58,22 +58,32 @@ export function purchaseOffers(products) {
   return [...offers.values()];
 }
 
+/* 加入購物車按鈕：點擊行為與購物車在 js/shop.js */
+export function addCartHTML(offer, cls) {
+  return '<button type="button" class="btn ghost add-cart' + (cls ? ' ' + cls : '') + '" data-add-cart="' + attr(offer.sku)
+    + '" data-name="' + attr(offer.name) + '" aria-label="' + attr('把' + offer.name + '加入購物車') + '">加入購物車</button>';
+}
+
+/* 商品卡片的兩顆按鈕。「立即購買」：放進購物車後直接到結帳頁（js/shop.js） */
+export function cardBuyHTML(offer) {
+  return addCartHTML(offer) + '<button type="button" class="btn solid" data-buy-now="' + attr(offer.sku)
+    + '" aria-label="' + attr('立即購買' + offer.name) + '">立即購買</button>';
+}
+
 /* 購買方式表格。V+S 組合頁（build-pages.mjs）也用這個函式，列出全部組合；
    offers 是要列的組合（順序即表格順序），code 用於 GA4 的 data-cta 辨識碼 */
 export function purchaseSectionHTML(offers, code) {
   const rows = offers.map((bundle) => '<tr><th scope="row">' + attr(bundle.name)
-    + '</th><td>' + attr(bundle.contents) + '</td><td class="product-purchase-amount">NT$ '
-    + attr(bundle.price) + '／組</td></tr>').join('');
+    + '</th><td>' + attr(bundle.contents) + '</td><td class="product-purchase-amount"><div class="product-purchase-buy"><span>NT$ '
+    + attr(bundle.price) + '／組</span>' + addCartHTML(bundle, 'sm') + '</div></td></tr>').join('');
   return '<section class="sec tight product-purchase" id="purchase" aria-labelledby="purchase-title"><div class="wrap">'
     + '<h2 class="h3" id="purchase-title">購買方式</h2>'
-    + '<p class="body mt16">請透過官方 LINE 或<a class="text-link" href="/contact">沛素合作夥伴</a>洽詢訂購。 商品定價皆為含稅價，官方 LINE 訂購含免費寄送。</p>'
+    + '<p class="body mt16">可直接在官網下單，或透過<a class="text-link" href="' + attr(seller.social.line)
+    + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(code) + '" data-cta-loc="product_purchase">官方 LINE</a>、<a class="text-link" href="/contact">沛素合作夥伴</a>洽詢訂購。商品定價皆為含稅價，官網與官方 LINE 訂購含免費寄送。</p>'
     + '<table class="product-purchase-table mt24"><caption class="sr-only">商品組合內容與每組售價</caption>'
     + '<thead><tr><th scope="col">商品組合</th><th scope="col">組合內容</th><th scope="col">每組售價</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table>'
-    + '<div class="product-purchase-actions mt24"><a class="btn solid" href="' + attr(seller.social.line)
-    + '" target="_blank" rel="noopener" data-cta="PRODUCT_PURCHASE_' + attr(code)
-    + '" data-cta-loc="product_purchase">LINE 洽詢訂購</a>'
-    + '<a class="tlink" href="/returns">退貨政策</a></div></div></section>';
+    + '<p class="mt24"><a class="tlink" href="/returns">退貨政策</a></p></div></section>';
 }
 
 /* 與全站靜態頁尾使用同一份已驗證的賣家資料。V+S 組合頁（build-pages.mjs）也用這個函式。 */
@@ -423,6 +433,7 @@ export function singleProductPageHTML(p, next) {
   <div id="site-footer"></div>
 
   <script src="/js/components.js"></script>
+  <script src="/js/shop.js"></script>
   <script src="/js/main.js"></script>
 </body>
 

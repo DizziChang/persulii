@@ -3536,6 +3536,25 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   font-weight: 400;
 }
 
+/* 圖片下方兩行使用說明；手機上圖太窄，字級另外放大才讀得到 */
+.vsp-bt {
+  font-weight: 500;
+}
+
+@container (max-width: 600px) {
+  .vs-poster-ba .vsp-bt {
+    font-size: 3.3cqw;
+  }
+
+  .vs-poster-ba .vsp-bt1 {
+    top: 88.6%;
+  }
+
+  .vs-poster-ba .vsp-bt2 {
+    top: 93.8%;
+  }
+}
+
 .vs-ba {
   --pos: 50%;
   position: absolute;

@@ -274,7 +274,7 @@ const POSTERS = [
       { tag: 'p', cls: 'vsp-dot', x: 67.82, y: 53.22, fs: 5.087, ls: 0.197, t: '暗沉' },
       { tag: 'p', cls: 'vsp-dot', x: 67.77, y: 70.75, fs: 5.087, ls: 0.052, t: '鬆弛' },
       { tag: 'p', cls: 'vsp-cause', x: 67.97, y: 86.74, fs: 3.429, ls: 0.066, t: '紫外線、環境刺激傷害肌膚' },
-      { tag: 'p', cls: 'vsp-cause', x: 67.87, y: 91.17, fs: 3.523, ls: 0.029, t: '膠原蛋白合成效率下降' }
+      { tag: 'p', cls: 'vsp-cause', x: 67.87, y: 91.17, fs: 3.523, ls: 0.029, t: '肌膚暗沉、彈性下降' }
     ]
   },
   {
@@ -326,7 +326,7 @@ const POSTERS = [
       { tag: 'span', cls: 'vsp-bar', a: 'l', x: 55.76, y: 41.32, w: 0.293, h: 4.022 },
       { tag: 'p', cls: 'vsp-tx vsp-halt', a: 'l', x: 57.42, y: 39.98, fs: 2.31, t: '淡化細紋、緊緻肌膚' },
       { tag: 'p', cls: 'vsp-tx', a: 'l', x: 57.42, y: 42.11, fs: 2.31, t: '強化肌膚屏障' },
-      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 10.25, y: 64.59, w: 20.996, h: 2.559, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="512" height="512">改善肌膚泛紅' },
+      { tag: 'p', cls: 'vsp-pill', a: 'l', x: 10.25, y: 64.59, w: 20.996, h: 2.559, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="512" height="512">膚色均勻透亮' },
       { tag: 'p', cls: 'vsp-pill', a: 'l', x: 10.25, y: 68.01, w: 20.996, h: 2.559, fs: 2.402, t: '<img class="vsp-ck" src="/images/icon/check-mark.webp" alt="打勾符號，推薦" width="512" height="512">舒緩乾燥脆弱' },
       { tag: 'p', cls: 'vsp-pname', a: 'l', x: 10.25, y: 72.58, fs: 3.007, ls: 0.02, t: '沛素 <b>S-essence</b>' },
       { tag: 'h4', cls: 'vsp-pfull', a: 'l', x: 10.25, y: 75.96, fs: 3.51, ls: 0.044, t: '外泌體多胜肽養護精華' },

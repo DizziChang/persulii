@@ -4889,3 +4889,19 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
     grid-template-columns: 68px 1fr;
   }
 }
+
+/* 退貨政策的編號條列（returns.html） */
+.policy-list {
+  margin: 8px 0 0;
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.policy-list li + li {
+  margin-top: 12px;
+}
+
+.policy-warn {
+  margin-top: 8px;
+  font-weight: 500;
+}

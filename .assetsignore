@@ -22,3 +22,10 @@ wrangler.jsonc
 html/
 
 .dev.vars*
+
+# 圖文設計稿（文字直接做在圖上，只供對照排版；網頁用的是檔名結尾有 _ 的底圖）
+images/VS-hero-image.webp
+images/VS-skin-aging.webp
+images/vs-feature.webp
+images/vs-target.webp
+images/vs-ba.webp

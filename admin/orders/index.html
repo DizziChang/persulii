@@ -73,10 +73,11 @@
   let latest = 0;
 
   async function api(path, opts) {
-    const res = await fetch(path, opts);
-    /* Access 登入過期時會被轉到登入頁，回來的不是 JSON */
-    const data = await res.json().catch(() => { throw new Error('登入已過期，請重新整理頁面'); });
-    if (!res.ok) throw new Error(data.message || '系統錯誤');
+    /* Access 登入過期時會被轉到登入頁：fetch 直接失敗，或回來的不是 JSON */
+    const expired = () => { throw new Error('登入已過期或網路中斷，請重新登入'); };
+    const res = await fetch(path, opts).catch(expired);
+    const data = await res.json().catch(expired);
+    if (!res.ok) throw Object.assign(new Error(data.message || '系統錯誤'), { code: data.error });
     return data;
   }
 
@@ -112,13 +113,16 @@
       $('list').innerHTML = orders.map(card).join('') || '<p class="msg">沒有訂單</p>';
       if (orders.length === 200) $('list').insertAdjacentHTML('beforeend', '<p class="msg">只顯示最近 200 筆</p>');
     } catch (e) {
-      if (mine === latest) $('list').innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+      if (mine !== latest) return;
+      /* 重新載入整頁時，Access 會帶到登入頁；測試網址沒有登入頁，就不放按鈕 */
+      $('list').innerHTML = `<div class="msg"><p class="err">${esc(e.message)}</p>${e.code === 'no_login_here' ? '' : '<button class="btn" data-reload style="margin-top:16px">重新登入</button>'}</div>`;
     }
   }
 
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if ('reload' in b.dataset) { location.reload(); return; }
     $('flash').textContent = '';
     if (b.dataset.s !== undefined) { status = b.dataset.s; load(); return; }
     if (!b.dataset.act) return;

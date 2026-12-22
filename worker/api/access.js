@@ -29,7 +29,13 @@ export async function requireAdmin(env, request, url) {
     throw new HttpError(503, 'access_not_configured', 'Cloudflare Access 尚未設定，暫不開放');
   }
   const [h, p, s] = (request.headers.get('Cf-Access-Jwt-Assertion') || '').split('.');
-  if (!h || !p || !s) throw new HttpError(403, 'access_required', '請先登入');
+  if (!h || !p || !s) {
+    /* 測試網址（*.workers.dev）沒有設 Access 就不會出現登入頁，重新整理也沒用，直接說明去哪裡看 */
+    if (url.hostname.endsWith('.workers.dev')) {
+      throw new HttpError(403, 'no_login_here', '這裡是測試網址，沒有開放登入後台。網站上線後，請到 https://persulii.com.tw/admin/orders/ 登入查看訂單');
+    }
+    throw new HttpError(403, 'access_required', '登入已過期，請重新登入');
+  }
 
   let header, payload, sig;
   try {

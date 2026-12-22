@@ -4209,6 +4209,7 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 }
 
 .vs-ov-info .vs-ov-ingr .vs-ingr-name {
+  display: block;
   font-size: inherit;
   font-weight: 500;
   color: var(--ink);

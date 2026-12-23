@@ -17,21 +17,14 @@
    ============================================================ */
 
 import { handleApi } from './api/index.js';
+import { isTestHost } from './api/util.js';
 import { LOGO_DATA_URI, LOGO_H, LOGO_W } from './logo-data.js';
 
 /* 維護模式總開關 */
 const MAINTENANCE = false;
 
-/* 不受維護模式影響的網域：測試用的 workers.dev 與本機開發。
-   採「白名單」而非列出正式網域，因為之後若再綁其他自訂網域
-   （www、.com 轉址等），預設就是被擋住的正式網址，不會漏網。 */
-function isTestHost(hostname) {
-  const h = hostname.toLowerCase();
-  return h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
-}
-
 /* 維護期間在正式網址上仍要放行的路徑：
-   /admin、/api/admin — Sveltia CMS 後台與訂單後台，維護期間還是要能改內容、處理訂單
+   /admin、/api/admin — 訂單後台（/admin/orders），維護期間還是要能處理訂單
    （客人結帳用的 /api/orders 不放行，維護期間不收新訂單） */
 const ALLOW_PREFIXES = ['/admin', '/api/admin'];
 

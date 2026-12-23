@@ -1,10 +1,12 @@
 /* /api/* 路由
      POST  /api/orders            客人結帳
+     GET   /api/store-map         超商取貨：開啟門市地圖；POST 接收選好的門市
      GET   /api/admin/orders      訂單列表（?status=）
      PATCH /api/admin/orders/:id  改狀態 */
 
 import { requireAdmin } from './access.js';
 import { createOrder, listOrders, updateOrder } from './orders.js';
+import { openStoreMap, receiveStore } from './shipping.js';
 import { HttpError, json } from './util.js';
 
 export async function handleApi(request, env) {
@@ -13,6 +15,9 @@ export async function handleApi(request, env) {
   const method = request.method;
 
   try {
+    /* 門市由綠界的頁面送回來，來源不是本站；只交還給瀏覽器，不寫入資料庫 */
+    if (path === '/api/store-map') return method === 'POST' ? await receiveStore(request) : openStoreMap(request, url);
+
     /* 會寫入的請求只收本站頁面送出的 */
     const origin = request.headers.get('Origin');
     if (method !== 'GET' && origin !== url.origin) throw new HttpError(403, 'bad_origin', '請從官網送出');

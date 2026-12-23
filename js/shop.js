@@ -3,13 +3,15 @@
    每頁都載入（頁首的購物車數量、加入購物車按鈕），排在 components.js 之後。
 
    - 購物車存在瀏覽器 localStorage「ps_cart」：{ 代碼: 數量 }，不存價格
-   - 商品與售價讀 content/shop-catalog.json（建置時由 content/products.json 產生）
+   - 商品、售價與配送方式讀 content/shop-catalog.json（建置時由 scripts/shop-catalog.mjs 產生）
    - 送出訂單：POST /api/orders（worker/api/orders.js），金額以伺服器計算為準
    ============================================================ */
 
 (function () {
   var CART_KEY = 'ps_cart';
   var LAST_ORDER_KEY = 'ps_last_order';
+  var DRAFT_KEY = 'ps_checkout'; /* 結帳填到一半的資料，只留在這個分頁 */
+  var STORE_KEY = 'ps_store';    /* 剛選好的門市，由 worker/api/shipping.js 寫入 */
   var MAX_QTY = 10; /* 與 worker/api/orders.js 的 MAX_QTY 一致 */
   var LINE_URL = 'https://lin.ee/ZiwmByI';
   /* 新訂單通知信：與聯絡表單共用同一組 Web3Forms key（公開金鑰，只能寄到官方信箱） */
@@ -57,7 +59,7 @@
       catalogPromise = fetch('/content/shop-catalog.json').then(function (r) {
         if (!r.ok) throw new Error('shop-catalog ' + r.status);
         return r.json();
-      }).then(function (d) { return d.items; });
+      });
       catalogPromise.catch(function () { catalogPromise = null; });
     }
     return catalogPromise;
@@ -66,7 +68,7 @@
   /* 購物車內容對上商品清單；已下架的商品順便從購物車移除 */
   function cartLines(catalog) {
     var cart = readCart();
-    var lines = catalog.filter(function (p) { return cart[p.sku]; }).map(function (p) {
+    var lines = catalog.items.filter(function (p) { return cart[p.sku]; }).map(function (p) {
       return { sku: p.sku, name: p.name, contents: p.contents, price: p.price, unit: p.unit, preorder: p.preorder, img: p.img, url: p.url, quantity: cart[p.sku], subtotal: p.price * cart[p.sku] };
     });
     if (lines.length !== Object.keys(cart).length) {
@@ -122,7 +124,7 @@
     cart[sku] = (cart[sku] || 0) + 1;
     writeCart(cart);
     return getCatalog().then(function (catalog) {
-      var p = catalog.find(function (c) { return c.sku === sku; });
+      var p = catalog.items.find(function (c) { return c.sku === sku; });
       if (p) track('add_to_cart', [{ sku: sku, name: p.name, price: p.price, quantity: 1, subtotal: p.price }]);
     }).catch(console.error);
   }
@@ -212,7 +214,9 @@
     var summary = $('checkout-summary');
     var status = $('checkout-status');
     var btn = $('checkout-submit');
-    var catalog, lines, token, lastPayload;
+    var catalog, lines, token, lastPayload, ship, shipId, skipDraft;
+    var stores = {}; /* 各超商選好的門市，切換時不用重選 */
+    var DRAFT_FIELDS = ['name', 'phone', 'email', 'address', 'note'];
 
     function renderSummary() {
       lines = cartLines(catalog);
@@ -222,6 +226,80 @@
           + '<small>' + money(l.price) + ' × ' + l.quantity + '</small>' + preorderHTML(l) + '</span><span>' + money(l.subtotal) + '</span></li>';
       }).join('') + '</ul>' + totalsHTML(lines);
     }
+
+    /* 離開頁面（選門市、回購物車）時保留填好的資料，回來再填回去；送出訂單後清掉 */
+    function saveDraft() {
+      if (!ship || skipDraft) return;
+      var f = form.elements;
+      var draft = { ship: shipId, stores: stores, agree: f.agree.checked };
+      DRAFT_FIELDS.forEach(function (k) { draft[k] = f[k].value; });
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) { /* 只是要重填 */ }
+    }
+    function takeStored(key) {
+      try {
+        var v = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
+        return v;
+      } catch (e) { return null; }
+    }
+    function restoreDraft() {
+      var f = form.elements;
+      var draft = takeStored(DRAFT_KEY);
+      if (draft) {
+        DRAFT_FIELDS.forEach(function (k) { f[k].value = draft[k]; });
+        f.agree.checked = draft.agree;
+        stores = draft.stores;
+        shipId = draft.ship;
+      }
+      var picked = takeStored(STORE_KEY);
+      if (picked) {
+        stores[picked.ship] = { id: picked.id, name: picked.name, address: picked.address };
+        shipId = picked.ship;
+      }
+    }
+    window.addEventListener('pagehide', saveDraft);
+
+    /* 超商取貨要有綠界的特店編號才能選門市，測試網址例外（worker/api/shipping.js 有同樣的判斷） */
+    function availableMethods() {
+      var testHost = /\.workers\.dev$|^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      return catalog.shipping.filter(function (m) { return m.enabled && (!m.cvsType || catalog.cvsMerchantId || testHost); });
+    }
+    /* 超過金額上限的超商取貨不能選；原本選的方式還能用就保留 */
+    function renderShipping() {
+      var total = totalOf(lines);
+      var methods = availableMethods();
+      var usable = methods.filter(function (m) { return !m.maxTotal || total <= m.maxTotal; });
+      var over = methods.filter(function (m) { return usable.indexOf(m) < 0; })[0];
+      var selected = usable.find(function (m) { return m.id === shipId; }) || usable[0];
+      $('ship-options').hidden = methods.length < 2;
+      $('ship-options').innerHTML = methods.map(function (m) {
+        return '<label class="ship-option"><input type="radio" name="ship" value="' + esc(m.id) + '"' + (m === selected ? ' checked' : '')
+          + (usable.indexOf(m) < 0 ? ' disabled' : '') + '><span>' + esc(m.name) + '</span></label>';
+      }).join('');
+      $('ship-limit').hidden = !over;
+      if (over) $('ship-limit').textContent = '超商取貨單筆上限 ' + money(over.maxTotal) + '，請' + (usable.length ? '改用宅配' : '減少數量') + '或分次下單。';
+      selectShipping(selected);
+    }
+    function selectShipping(m) {
+      var f = form.elements;
+      [f.address, f.store].forEach(clearError);
+      ship = m;
+      shipId = m && m.id;
+      $('ship-home').hidden = !m || !!m.cvsType;
+      $('ship-store').hidden = !m || !m.cvsType;
+      var store = stores[shipId];
+      $('store-picked').hidden = !store;
+      $('store-picked').innerHTML = store ? '<b>' + esc(store.name) + '（' + esc(store.id) + '）</b>' + esc(store.address) : '';
+      f.store.textContent = store ? '重新選擇門市' : '選擇門市';
+    }
+    $('ship-options').addEventListener('change', function (e) {
+      selectShipping(catalog.shipping.find(function (m) { return m.id === e.target.value; }));
+    });
+    /* 綠界規定用原視窗開啟地圖，iPhone 開新視窗會選不到門市 */
+    form.elements.store.addEventListener('click', function () {
+      saveDraft();
+      location.href = '/api/store-map?ship=' + shipId;
+    });
 
     function setError(name, msg) {
       var input = form.elements[name];
@@ -251,13 +329,19 @@
     function validate() {
       var f = form.elements;
       var phone = f.phone.value.replace(/\D/g, '').replace(/^8860?/, '0'); /* 自動填入常帶 +886 */
-      var errors = [
-        ['name', f.name.value.trim() ? '' : '請輸入收件人姓名'],
+      var name = f.name.value.trim();
+      /* 超商物流的姓名限制：4～10 個半形字元，中文算 2 個 */
+      var nameWidth = Array.from(name).reduce(function (n, c) { return n + (/[\x20-\x7e]/.test(c) ? 1 : 2); }, 0);
+      var badCvsName = ship.cvsType && (nameWidth < 4 || nameWidth > 10 || !/^[\p{L}\p{M} .·‧]+$/u.test(name));
+      var shipErrors = ship.cvsType
+        ? [['store', stores[shipId] ? '' : '請選擇取貨門市']]
+        : [['address', f.address.value.trim().length >= 8 ? '' : '請輸入完整的收件地址（縣市、路名、門牌）']];
+      var errors = shipErrors.concat([
+        ['name', !name ? '請輸入收件人姓名' : (badCvsName ? '超商取貨的姓名限中文 2～5 字或英文 4～10 字，不可有數字與符號' : '')],
         ['phone', !phone ? '請輸入手機號碼' : (/^09\d{8}$/.test(phone) ? '' : '請輸入 09 開頭、共 10 碼的手機號碼')],
         ['email', f.email.validity.typeMismatch ? 'Email 格式不正確，例如 name@example.com' : ''],
-        ['address', f.address.value.trim().length >= 8 ? '' : '請輸入完整的收件地址（縣市、路名、門牌）'],
         ['agree', f.agree.checked ? '' : '請先閱讀並同意隱私權政策與退貨政策']
-      ].filter(function (e) { clearError(f[e[0]]); return e[1]; });
+      ]).filter(function (e) { clearError(f[e[0]]); return e[1]; });
       var first = errors.map(function (e) { return setError(e[0], e[1]); })[0];
       if (first) first.focus();
       return !errors.length;
@@ -272,13 +356,17 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       showStatus('');
-      if (!lines || btn.disabled || !validate()) return;
+      if (!lines || btn.disabled) return;
+      if (!ship) { showStatus($('ship-limit').textContent); return; }
+      if (!validate()) return;
       var f = form.elements;
       var payload = {
         items: lines.map(function (l) { return { sku: l.sku, quantity: l.quantity }; }),
         expectedTotal: totalOf(lines),
-        name: f.name.value, phone: f.phone.value, email: f.email.value,
-        address: f.address.value, note: f.note.value,
+        ship: shipId,
+        address: ship.cvsType ? '' : f.address.value,
+        store: ship.cvsType ? stores[shipId] : null,
+        name: f.name.value, phone: f.phone.value, email: f.email.value, note: f.note.value,
         agree: f.agree.checked, website: f.website.value
       };
       /* 內容沒變就沿用同一個 token：網路斷線後重按送出，伺服器會認出是同一筆，不會重複建單 */
@@ -300,10 +388,10 @@
           var field = code.indexOf('field_') === 0 && form.elements[code.slice(6)];
           if (field) setError(code.slice(6), r.data.message).focus();
           else showStatus(r.data.message || '訂單送出失敗，請稍後再試，或改用官方 LINE 洽詢。');
-          if (code === 'price_changed' || code === 'bad_item') {
-            /* 頁面開著時售價或品項有更新：重新抓清單，讓客人看到新金額再送一次 */
+          if (['price_changed', 'bad_item', 'bad_ship', 'ship_limit'].indexOf(code) >= 0) {
+            /* 頁面開著時售價、品項或配送方式有更新：重新抓清單，讓客人確認後再送一次 */
             catalogPromise = null;
-            return getCatalog().then(function (c) { catalog = c; renderSummary(); });
+            return getCatalog().then(render);
           }
           return;
         }
@@ -318,6 +406,7 @@
     });
 
     function finish(order) {
+      skipDraft = true;
       try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order)); } catch (e) { /* 完成頁會請客人洽 LINE */ }
       writeCart({});
       track('purchase', lines, { transaction_id: order.orderNo });
@@ -328,15 +417,26 @@
       ]).then(function () { location.href = '/order-complete'; });
     }
 
-    getCatalog().then(function (c) {
+    function render(c) {
       catalog = c;
       renderSummary();
+      if (lines.length) renderShipping();
+    }
+
+    getCatalog().then(function (c) {
+      restoreDraft();
+      render(c);
       if (lines.length) track('begin_checkout', lines);
     }).catch(function (e) { console.error(e); loadError($('checkout')); });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+    /* 用瀏覽器上一頁回來時重新載入；這一頁記得的是離開當時的資料，不可蓋掉之後選的門市 */
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      skipDraft = true;
+      location.reload();
+    });
   }
 
-  /* 通知信只寫訂單編號與金額，姓名、電話、地址不經過第三方，請到後台看。本機測試不寄 */
+  /* 通知信只寫訂單內容與配送方式，姓名、電話、地址與取貨門市不經過第三方，請到後台看。本機測試不寄 */
   function notify(order) {
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return Promise.resolve();
     return fetch('https://api.web3forms.com/submit', {
@@ -351,6 +451,7 @@
         '商品': order.items.map(function (i) { return i.name + ' × ' + i.quantity; }).join('、'),
         '金額': money(order.total),
         '付款方式': '銀行轉帳',
+        '配送方式': order.shipping.name,
         '查看收件資料': location.origin + '/admin/orders/'
       })
     });
@@ -371,6 +472,8 @@
     $('done-items').innerHTML = order.items.map(function (i) {
       return '<li><span class="summary-name">' + esc(i.name) + '<small>' + money(i.price) + ' × ' + i.quantity + '</small>' + preorderHTML(i) + '</span><span>' + money(i.price * i.quantity) + '</span></li>';
     }).join('');
+    var store = order.shipping.store;
+    $('done-shipping').textContent = order.shipping.name + (store ? '，' + store.name + '（' + store.id + '）' : '');
     $('done-total').textContent = money(order.total);
     $('done-ship').innerHTML = splitShipHTML(order.items);
     $('done-bank').innerHTML = b

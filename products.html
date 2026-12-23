@@ -67,7 +67,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/css/main.css?v=ca1d29c8d8">
+  <link rel="stylesheet" href="/css/main.css?v=4c1b9603c3">
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -118,8 +118,8 @@
       .shop-card .bundle-actions .btn{flex:1;margin-top:0;width:auto;padding:12px 8px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
     </style>
 
-    <!-- 組合與其他商品：V+S 組合、胺立曼（放在最上面）。文字寫死在這裡（沒有進 CMS），改商品時直接改這段；
-         售價與按鈕由 scripts/prerender-pages.mjs 填入：V+S 讀 CMS 組合售價，胺立曼讀 scripts/shop-catalog.mjs 的 OTHER_ITEMS。
+    <!-- 組合與其他商品：V+S 組合、胺立曼（放在最上面）。文字寫死在這裡，改商品時直接改這段；
+         售價與按鈕由 scripts/prerender-pages.mjs 填入：V+S 讀 content/products.json 的 homeBundles，胺立曼讀 scripts/shop-catalog.mjs 的 OTHER_ITEMS。
          卡片結構與上方 V、S 卡（scripts/prerender-pages.mjs 的 shopCardHTML）相同，改版型時兩邊一起改。 -->
     <section class="sec" id="bundles">
       <div class="wrap">
@@ -194,8 +194,8 @@
 </div>
 
   <script src="/js/components.js?v=faa6ce8094"></script>
-  <script src="/js/shop.js?v=95555b1954"></script>
-  <script src="/js/main.js?v=b121def665"></script>
+  <script src="/js/shop.js?v=aa4a854150"></script>
+  <script src="/js/main.js?v=00212c856f"></script>
 </body>
 
 </html>

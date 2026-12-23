@@ -1,0 +1,9 @@
+{
+  "shipping": {
+    "home": true,
+    "seven": true,
+    "family": true,
+    "hilife": true,
+    "ecpay_merchant_id": ""
+  }
+}

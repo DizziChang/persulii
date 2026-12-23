@@ -2988,7 +2988,7 @@ body[data-page="home"] .reviews-more {
 }
 
 
-/* LINE 按鈕統一附上圖示，CMS 動態新增的通路按鈕也會自動套用。
+/* LINE 按鈕統一附上圖示，content/contact-channels.json 新增的通路按鈕也會自動套用。
    既有內嵌 .line-ico 的按鈕沿用原圖示，避免重複。 */
 a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"]) {
   display: inline-flex;
@@ -4513,6 +4513,14 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   padding: 6px 0;
 }
 
+.shop-totals dt {
+  white-space: nowrap;
+}
+
+.shop-totals dd {
+  text-align: right;
+}
+
 .shop-totals .shop-total {
   align-items: baseline;
   margin-top: 10px;
@@ -4691,6 +4699,86 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 
 .checkout-form .field.invalid input,
 .checkout-form .field.invalid textarea {
+  border-color: #b5544a;
+}
+
+/* 配送方式 */
+.ship-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ship-options[hidden] {
+  display: none;
+}
+
+.ship-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid #cfd2d5;
+  border-radius: 2px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: keep-all; /* 手機上「7-ELEVEN 取貨」在空格換行 */
+  cursor: pointer;
+}
+
+.ship-option:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.ship-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ship-option:has(input:disabled) {
+  background: #f6f7f8;
+  color: var(--mid-text);
+  cursor: default;
+}
+
+.ship-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.ship-help {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.store-picked {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  background: #f6f7f8;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.store-picked[hidden] {
+  display: none;
+}
+
+.store-picked b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.field.invalid #c-store {
   border-color: #b5544a;
 }
 

@@ -1,6 +1,6 @@
 /* ============================================================
    main.js — 內容載入與互動邏輯
-   所有可編輯內容存於 content/*.json（由 Sveltia CMS 管理）
+   所有可編輯內容存於 content/*.json，直接改檔案
    ============================================================ */
 
 /* ---- JSON 載入器（含快取） ---- */
@@ -19,7 +19,7 @@ function getJSON(url) {
 var SITE_URL = 'https://persulii.com.tw';
 var SITE_NAME = 'per-sulii 沛素';
 
-/* CMS 存出來的圖片路徑有 "images/x.webp" 也有 "/images/x.webp"，
+/* content/*.json 的圖片路徑有 "images/x.webp" 也有 "/images/x.webp"，
    在 /products/<slug> 這種子目錄頁面上相對路徑會解析錯，統一補成根絕對路徑 */
 function asset(p) {
   if (!p) return p;
@@ -873,7 +873,7 @@ function renderChannels(data) {
   var items = c.items || [];
 
   list.innerHTML = items.map(function (it) {
-    /* 後台填網址時常漏掉 https://，沒有協定的連結會被當成站內相對路徑而 404 */
+    /* 填網址時常漏掉 https://，沒有協定的連結會被當成站內相對路徑而 404 */
     if (it.url && !/^https?:\/\//i.test(it.url)) it.url = 'https://' + String(it.url).replace(/^\/+/, '');
     var qrContent = it.qr
       ? '<img src="' + asset(it.qr) + '" alt="' + it.name + ' Line QR Code" loading="lazy">'

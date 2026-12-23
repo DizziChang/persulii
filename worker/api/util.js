@@ -74,6 +74,14 @@ export function isLocalHost(url) {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
 }
 
+/** 測試用的 workers.dev 與本機開發：不受維護模式影響，超商取貨可以用綠界的測試環境。
+    採「白名單」而非列出正式網域，因為之後若再綁其他自訂網域（www、.com 轉址等），
+    預設就是正式網址，不會漏網。 */
+export function isTestHost(hostname) {
+  const h = hostname.toLowerCase();
+  return h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+}
+
 /** 本機測試模式：.dev.vars 設 DEV_AUTH=1，且只在 localhost 生效 */
 export function devAuthOn(env, url) {
   return env.DEV_AUTH === '1' && isLocalHost(url);

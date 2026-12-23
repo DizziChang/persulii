@@ -98,7 +98,7 @@
       </div>
       <div class="cols">
         <ul>${o.items.map((i) => `<li>${esc(i.name)} × ${i.quantity}</li>`).join('')}</ul>
-        <dl>${row('收件人', o.name)}${row('電話', o.phone)}${row('地址', o.address)}${row('Email', o.email)}${row('備註', o.note)}</dl>
+        <dl>${row('收件人', o.name)}${row('電話', o.phone)}${row('配送', o.shipping.name)}${row('門市', o.shipping.store && `${o.shipping.store.name}（${o.shipping.store.id}）\n${o.shipping.store.address}`)}${row('地址', o.address)}${row('Email', o.email)}${row('備註', o.note)}</dl>
       </div>
       <div class="acts">${ACTS[o.status].map(([a, t, main]) => `<button class="btn ${main ? '' : 'ghost'}" data-act="${a}" data-id="${esc(o.id)}" data-st="${o.status}">${t}</button>`).join('')}</div>
     </article>`;

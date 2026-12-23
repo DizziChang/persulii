@@ -2,6 +2,7 @@
 
 import catalog from '../../content/shop-catalog.json';
 import { decrypt, encrypt } from './pii.js';
+import { availableMethods, readStore } from './shipping.js';
 import { HttpError, json, normalizeMobile, nowIso, readJson, twDate, uuid } from './util.js';
 
 const MAX_QTY = 10; /* 每種商品一次最多幾件；js/shop.js 的 MAX_QTY 要一致 */
@@ -23,14 +24,42 @@ function readCustomer(body) {
   if (email && (email.length > 120 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))) {
     throw fieldError('email', 'Email 格式不正確，例如 name@example.com');
   }
-  const address = text(body.address);
-  if (address.length < 8) throw fieldError('address', '請輸入完整的收件地址');
-  if (address.length > 200) throw fieldError('address', '地址過長');
   const note = text(body.note);
   if (note.length > 300) throw fieldError('note', '備註請在 300 字以內');
   if (body.agree !== true) throw fieldError('agree', '請先閱讀並同意隱私權政策與退貨政策');
-  return { name, phone, email, address, note };
+  return { name, phone, email, note };
 }
+
+/* 超商物流的收件人姓名：4～10 個半形字元（中文算 2 個），不可有數字與符號，否則無法建立寄件單。
+   https://developers.ecpay.com.tw/8809/ ；js/shop.js 有同樣的檢查 */
+function isCvsName(name) {
+  const width = [...name].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 1 : 2), 0);
+  return width >= 4 && width <= 10 && /^[\p{L}\p{M} .·‧]+$/u.test(name);
+}
+
+/* 宅配收地址，超商取貨收客人在地圖上選的門市。配送方式見 scripts/shop-catalog.mjs 的 SHIPPING */
+function readShipping(url, body, customer, total) {
+  const method = availableMethods(url).find((m) => m.id === body.ship);
+  if (!method) throw new HttpError(400, 'bad_ship', '配送方式已更新，請重新選擇');
+  if (!method.cvsType) {
+    const address = text(body.address);
+    if (address.length < 8) throw fieldError('address', '請輸入完整的收件地址');
+    if (address.length > 200) throw fieldError('address', '地址過長');
+    return { method, address, store: null };
+  }
+  if (total > method.maxTotal) {
+    throw new HttpError(400, 'ship_limit', `超商取貨單筆上限 NT$ ${method.maxTotal.toLocaleString('en-US')}，請改選宅配或分次下單`);
+  }
+  const store = readStore(body.store);
+  if (!store) throw fieldError('store', '請選擇取貨門市');
+  if (!isCvsName(customer.name)) throw fieldError('name', '超商取貨的姓名限中文 2～5 字或英文 4～10 字，不可有數字與符號');
+  return { method, address: '', store };
+}
+
+const shippingInfo = (methodId, store) => ({
+  name: catalog.shipping.find((m) => m.id === methodId)?.name ?? methodId,
+  store
+});
 
 /* 只收代碼與數量，品名與售價一律以伺服器的商品清單為準 */
 function readItems(body) {
@@ -68,9 +97,10 @@ function bankInfo(env) {
   return null;
 }
 
-const receipt = (env, order, items) => ({
+const receipt = (env, order, items, store) => ({
   orderNo: order.order_no,
   total: order.total,
+  shipping: shippingInfo(order.ship_method, store),
   items: items.map((i) => ({
     sku: i.sku, name: i.name, price: i.price ?? i.unit_price, quantity: i.quantity,
     preorder: catalog.items.find((c) => c.sku === i.sku)?.preorder
@@ -78,11 +108,13 @@ const receipt = (env, order, items) => ({
   bank: bankInfo(env)
 });
 
+const decryptStore = async (env, order) => JSON.parse(await decrypt(env, order.store_enc)); /* 宅配是 null */
+
 async function findByToken(env, token) {
   const order = await env.DB.prepare('SELECT * FROM shop_orders WHERE client_token = ?').bind(token).first();
   if (!order) return null;
   const { results } = await env.DB.prepare('SELECT * FROM shop_order_items WHERE order_id = ?').bind(order.id).all();
-  return receipt(env, order, results);
+  return receipt(env, order, results, await decryptStore(env, order));
 }
 
 export async function createOrder(env, request) {
@@ -103,25 +135,28 @@ export async function createOrder(env, request) {
   if (body.expectedTotal !== total) {
     throw new HttpError(409, 'price_changed', '商品售價已更新，請重新確認金額後再送出');
   }
+  const { method, address, store } = readShipping(new URL(request.url), body, customer, total);
 
   const existing = await findByToken(env, token);
   if (existing) return json(existing);
 
   const id = uuid();
-  const enc = await Promise.all(['name', 'phone', 'email', 'address', 'note'].map((k) => encrypt(env, customer[k])));
+  const enc = await Promise.all([customer.name, customer.phone, customer.email, customer.note, address, store && JSON.stringify(store)]
+    .map((v) => encrypt(env, v)));
+  enc[4] ??= ''; /* 超商取貨沒有地址，但 address_enc 不可為 NULL */
 
   for (let attempt = 0; ; attempt++) {
     const orderNo = newOrderNo();
     try {
       await env.DB.batch([
         env.DB.prepare(`INSERT INTO shop_orders
-          (id, order_no, client_token, total, name_enc, phone_enc, email_enc, address_enc, note_enc, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, orderNo, token, total, ...enc, nowIso()),
+          (id, order_no, client_token, total, ship_method, name_enc, phone_enc, email_enc, note_enc, address_enc, store_enc, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, orderNo, token, total, method.id, ...enc, nowIso()),
         ...items.map((i) => env.DB.prepare(`INSERT INTO shop_order_items
           (order_id, sku, name, contents, unit_price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?, ?)`)
           .bind(id, i.sku, i.name, i.contents, i.price, i.quantity, i.subtotal))
       ]);
-      return json(receipt(env, { order_no: orderNo, total }, items), 201);
+      return json(receipt(env, { order_no: orderNo, total, ship_method: method.id }, items, store), 201);
     } catch (e) {
       if (!/UNIQUE/i.test(String(e?.message)) || attempt >= 3) throw e;
       /* 同一筆同時送了兩次：回傳先成功的那筆；否則是訂單編號剛好重複，換一個再試 */
@@ -155,6 +190,7 @@ export async function listOrders(env, url) {
       return {
         id: o.id, orderNo: o.order_no, status: o.status, total: o.total,
         name, phone, email, address, note,
+        shipping: shippingInfo(o.ship_method, await decryptStore(env, o)),
         createdAt: o.created_at, paidAt: o.paid_at, shippedAt: o.shipped_at, cancelledAt: o.cancelled_at,
         items: items.results.filter((i) => i.order_id === o.id)
           .map((i) => ({ name: i.name, quantity: i.quantity, subtotal: i.subtotal }))

@@ -37,5 +37,34 @@
       "img": "/images/anymen-soothing-mist.webp",
       "url": "/products#bundles"
     }
+  ],
+  "cvsMerchantId": "",
+  "shipping": [
+    {
+      "id": "home",
+      "name": "宅配到府",
+      "enabled": true
+    },
+    {
+      "id": "seven",
+      "name": "7-ELEVEN 取貨",
+      "cvsType": "UNIMARTC2C",
+      "maxTotal": 20000,
+      "enabled": true
+    },
+    {
+      "id": "family",
+      "name": "全家取貨",
+      "cvsType": "FAMIC2C",
+      "maxTotal": 20000,
+      "enabled": true
+    },
+    {
+      "id": "hilife",
+      "name": "萊爾富取貨",
+      "cvsType": "HILIFEC2C",
+      "maxTotal": 20000,
+      "enabled": true
+    }
   ]
 }

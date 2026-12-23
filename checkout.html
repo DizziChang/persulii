@@ -42,7 +42,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/css/main.css?v=ca1d29c8d8">
+  <link rel="stylesheet" href="/css/main.css?v=4c1b9603c3">
 </head>
 
 <body data-page="checkout">
@@ -67,8 +67,26 @@
         <noscript><p class="body">購物車需要開啟 JavaScript，您也可以透過<a class="text-link" href="https://lin.ee/ZiwmByI">官方 LINE</a> 訂購。</p></noscript>
         <form class="shop-grid checkout-form" id="checkout-form" novalidate>
           <div>
+            <!-- 選項由 js/shop.js 依 content/shop-catalog.json 的 shipping 產生；選門市的流程見 worker/api/shipping.js -->
             <div class="checkout-block">
-              <h2 class="shop-h">收件資料</h2>
+              <h2 class="shop-h" id="ship-title">配送方式</h2>
+              <div class="ship-options" id="ship-options" role="radiogroup" aria-labelledby="ship-title"></div>
+              <p class="ship-help" id="ship-limit" hidden></p>
+              <div class="field" id="ship-home">
+                <label for="c-address">收件地址 <span class="req">*</span></label>
+                <input id="c-address" name="address" type="text" autocomplete="street-address" maxlength="200" placeholder="縣市、區、路名、門牌與樓層" required>
+              </div>
+              <div id="ship-store" hidden>
+                <div class="field">
+                  <p class="store-picked" id="store-picked" hidden></p>
+                  <button type="button" class="btn ghost" id="c-store" name="store">選擇門市</button>
+                </div>
+                <p class="ship-help">商品到店後會以手機簡訊通知。取貨時需出示證件，收件人姓名請與證件相同。</p>
+              </div>
+            </div>
+
+            <div class="checkout-block">
+              <h2 class="shop-h">收件人</h2>
               <div class="checkout-row">
                 <div class="field">
                   <label for="c-name">收件人姓名 <span class="req">*</span></label>
@@ -78,10 +96,6 @@
                   <label for="c-phone">手機號碼 <span class="req">*</span></label>
                   <input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0912345678" required>
                 </div>
-              </div>
-              <div class="field">
-                <label for="c-address">收件地址 <span class="req">*</span></label>
-                <input id="c-address" name="address" type="text" autocomplete="street-address" maxlength="200" placeholder="縣市、區、路名、門牌與樓層" required>
               </div>
               <div class="field">
                 <label for="c-email">Email <span class="opt">選填</span></label>
@@ -178,8 +192,8 @@
 </div>
 
   <script src="/js/components.js?v=faa6ce8094"></script>
-  <script src="/js/shop.js?v=95555b1954"></script>
-  <script src="/js/main.js?v=b121def665"></script>
+  <script src="/js/shop.js?v=aa4a854150"></script>
+  <script src="/js/main.js?v=00212c856f"></script>
 </body>
 
 </html>

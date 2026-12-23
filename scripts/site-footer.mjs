@@ -1,4 +1,4 @@
-/* 共用靜態頁尾：所有頁面都從同一份 CMS 資料與 HTML 版型產生。 */
+/* 共用靜態頁尾：所有頁面都從同一份 content/settings-footer.json 與 HTML 版型產生。 */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 

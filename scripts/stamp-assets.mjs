@@ -28,7 +28,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 即使有人只執行快取更新，也不能讓空白或過期的頁尾通過。 */
 console.log('  ✓ ' + checkFooters(ROOT) + ' 個公開頁面靜態頁尾檢查通過');
 
-/* admin 由 Sveltia CMS 自行載入外部資源，images／content 沒有 HTML，一併略過 */
+/* admin（訂單後台）的樣式與程式都寫在頁面裡，images／content 沒有 HTML，一併略過 */
 const SKIP_DIRS = new Set(['node_modules', 'admin', 'images', 'content', 'scripts']);
 
 /* 只比對本站的 css/js（外部 CDN 連結不動），第 3 組吃掉既有的 query 讓腳本可重跑。

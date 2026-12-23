@@ -21,18 +21,18 @@ const SITE_NAME = 'per-sulii 沛素';
 const GA_ID = 'G-LZB61GG4PM';
 const DEFAULT_OG_IMAGE = SITE_URL + '/images/hbanner-homebeauty.webp';
 
-/* 網址代稱：/products/v-essence。CMS 的 id 大小寫不拘，一律轉小寫 */
+/* 網址代稱：/products/v-essence。content/products.json 的 id 大小寫不拘，一律轉小寫 */
 export const slugOf = (p) => String(p.id).toLowerCase();
 export const pathOf = (p) => '/products/' + slugOf(p);
 
-/* CMS 的 media_folder 是 images，存出來的路徑有 "images/x.webp" 也有 "/images/x.webp"，
+/* content/*.json 的圖片路徑有 "images/x.webp" 也有 "/images/x.webp"，
    在子目錄頁面上相對路徑會解析錯，統一補成根絕對路徑 */
 function asset(p) {
   if (!p) return p;
   return /^(https?:)?\/\//.test(p) ? p : '/' + String(p).replace(/^\/+/, '');
 }
 
-/* 只用於屬性值（meta content、alt、src…）；內文沿用 CMS 原樣輸出，與改版前一致 */
+/* 只用於屬性值（meta content、alt、src…）；內文照 content/products.json 原樣輸出，與改版前一致 */
 function attr(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -113,7 +113,7 @@ function benefitBodyHTML(s) {
    短影片）與這裡宣告的是同一份內容，Google 一支影片只會挑一個網址收錄，
    兩邊都宣告等於自己跟自己搶，因此首頁刻意不宣告。 */
 
-/* 影片沒有進 CMS，發佈時間統一用影片首次進版控的日期。
+/* 影片的發佈時間沒有存在 content/products.json，統一用影片首次進版控的日期。
    換上新影片時要一併更新，否則 Google 拿到的是過期的發佈時間。 */
 export const VIDEO_PUBLISHED = '2026-08-01T00:00:00+08:00';
 
@@ -300,7 +300,7 @@ export function singleProductPageHTML(p, next) {
   };
 
   /* Google 的 Product 複合式結果必須有 offers／review／aggregateRating 其一，
-     這裡用 CMS 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */
+     這裡用 content/products.json 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */
   const price = String((p.bottleInfo && p.bottleInfo.price) || '').replace(/[^\d.]/g, '');
   if (price) {
     ld.offers = {

@@ -28,7 +28,7 @@ function fixture(t) {
 
 test('所有公開頁面（包括新增的子目錄頁面）原始 HTML 都含公司資料，重複建置不會增加頁尾', (t) => {
   const { root, write } = fixture(t);
-  write('admin/index.html', '<html>CMS 後台</html>');
+  write('admin/orders/index.html', '<html>訂單後台</html>');
   write('coming-soon.html', '<html>敬請期待</html>');
   assert.equal(writeFooters(root), 2);
   const first = readFileSync(join(root, 'products/new-product.html'), 'utf8');
@@ -48,7 +48,7 @@ test('新頁面忘記頁尾位置會阻止建置，不能默默略過', (t) => {
   assert.throws(() => writeFooters(root), /products\/forgotten.html.*頁尾位置/);
 });
 
-test('CMS 資料變更後舊頁尾無法通過檢查，重新建置會更新所有頁面', (t) => {
+test('頁尾資料變更後舊頁尾無法通過檢查，重新建置會更新所有頁面', (t) => {
   const { root, write } = fixture(t);
   writeFooters(root);
   const changed = structuredClone(settings);
@@ -85,7 +85,7 @@ test('版型改版刪掉公司欄位或只放在屬性內會阻止建置', (t) =
   assert.throws(() => writeFooters(root), /缺少可見欄位：email/);
 });
 
-test('CMS 特殊字元會正確跳脫，不會改變 HTML 結構', (t) => {
+test('頁尾資料的特殊字元會正確跳脫，不會改變 HTML 結構', (t) => {
   const { root, write } = fixture(t);
   const changed = structuredClone(settings);
   changed.footer.company = '公司 & <品牌> "名稱"';

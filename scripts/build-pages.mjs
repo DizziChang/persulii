@@ -17,7 +17,7 @@
    內文同樣在這裡預渲染（原本在 js/main.js 的 renderProductDetail），
    所以那個函式已從 main.js 移除，避免同一份版型維護兩套。
 
-   一併重新產生 sitemap.xml，CMS 新增產品後網站地圖會自動跟上。
+   一併重新產生 sitemap.xml，content/products.json 新增產品後網站地圖會自動跟上。
 
    Cloudflare Workers Builds 的 Build command（順序不可對調，
    stamp-assets 要能掃到這裡剛產生的 HTML）：
@@ -50,18 +50,18 @@ const PAGE_PATH = '/products/' + PAGE_SLUG;
 const PAGE_URL = SITE_URL + PAGE_PATH;
 const PAGE_NAME = 'V+S 胜肽賦活精華';      /* 麵包屑、結構化資料用 */
 const PAGE_HEADING = '沛素 V+S 胜肽賦活精華'; /* 頁面大標題（H1） */
-/* 產品代稱（檢查 CMS id 是否重複用）。CMS 的 id 大小寫不拘，一律轉小寫 */
+/* 產品代稱（檢查 id 是否重複用）。content/products.json 的 id 大小寫不拘，一律轉小寫 */
 const slugOf = (p) => String(p.id).toLowerCase();
 /* 本頁的結構化資料一律指向本頁網址（單獨商品頁的網址見 single-product-pages.mjs） */
 const pathOf = () => PAGE_PATH;
-/* 頁內排列：V 在前、S 在後（與「V+S」的說法一致），CMS 新增的其他產品接在後面 */
+/* 頁內排列：V 在前、S 在後（與「V+S」的說法一致），新增的其他產品接在後面 */
 const ORDER = ['V-essence', 'S-essence'];
 const ordered = (list) => list.slice().sort((a, b) => {
   const ia = ORDER.indexOf(a.en), ib = ORDER.indexOf(b.en);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
 });
 
-/* CMS 的 media_folder 是 images，存出來的路徑有 "images/x.webp" 也有 "/images/x.webp"，
+/* content/*.json 的圖片路徑有 "images/x.webp" 也有 "/images/x.webp"，
    在子目錄頁面上相對路徑會解析錯，統一補成根絕對路徑 */
 function asset(p) {
   if (!p) return p;
@@ -82,7 +82,7 @@ function lineCtaHTML(code, label, msg, variant, loc) {
     + ' data-cta="' + code + '" data-cta-loc="' + loc + '">' + LINE_ICON_SVG + '<span>' + label + '</span></a>';
 }
 
-/* 只用於屬性值（meta content、alt、src…）；內文沿用 CMS 原樣輸出，與改版前一致 */
+/* 只用於屬性值（meta content、alt、src…）；內文照 content/products.json 原樣輸出，與改版前一致 */
 function attr(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -127,7 +127,7 @@ function productInfoHTML(products) {
    2026-12-03 改版：頁面文案依「沛素宅養顏 V+S 胜肽賦活精華」新版文案，
    段落順序：商品簡介 → 產品特色摘要 → 商品介紹 → 使用方式 → 適用膚質
              → 購買方式 → 產品說明（常見問答、賣家資訊 2026-12-23 起先不顯示）
-   文案寫死在這裡（非 CMS 欄位）；產品說明的品名／容量／成分仍讀 content/products.json。
+   文案寫死在這裡；產品說明的品名／容量／成分仍讀 content/products.json。
    ============================================================ */
 
 /* ---- 圖片：填入路徑（例如 '/images/vs-gallery-1.webp'）就會顯示圖片，留空字串則顯示預留框 ----
@@ -501,7 +501,7 @@ function pageHTML(products, next) {
   const desc = '沛素 V+S 胜肽賦活精華：修護、保護、養護三步驟。精萃蜂胜肽、仿蛇毒胜肽、訊聯外泌體與菸鹼醯胺，淡化紋路、緊緻毛孔、彈潤保濕。不含酒精、香精。';
 
   /* 每款產品一筆 Product。Google 的 Product 複合式結果必須有 offers／review／aggregateRating 其一，
-     這裡用 CMS 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */
+     這裡用 content/products.json 的定價（例如 "NT$ 3,800"）產生 offers；沒填定價就不輸出 */
   const ld = products.map((p) => {
     const item = {
       '@context': 'https://schema.org',
@@ -641,7 +641,7 @@ function pageHTML(products, next) {
 }
 
 /* ---- 商品頁底部「下一個商品」的輪替順序 ----
-   V、S 單獨頁（依 CMS 順序）→ V+S 組合 → 胺立曼，最後一個接回第一個。
+   V、S 單獨頁（依 content/products.json 的順序）→ V+S 組合 → 胺立曼，最後一個接回第一個。
    （2026-12-21 起 /products 的卡片改成組合在上、V、S 在下，這裡的輪替順序沒有跟著改）
    名稱與 products.html 卡片標題一致。path 是 null 的商品還沒有頁面，輪替時跳過；
    胺立曼的介紹頁做好後，把 path 填上（例如 '/products/anymen-soothing-mist'）就會自動加入。 */
@@ -725,7 +725,7 @@ const seen = new Set([PAGE_SLUG]);
 for (const p of products) {
   const slug = slugOf(p);
   if (seen.has(slug)) {
-    console.error('產品代稱重複：' + p.id + '（網址會互相覆蓋，請在 CMS 改掉其中一個）');
+    console.error('產品代稱重複：' + p.id + '（網址會互相覆蓋，請在 content/products.json 改掉其中一個）');
     process.exit(1);
   }
   seen.add(slug);
@@ -744,7 +744,7 @@ products.forEach((p) => {
   console.log('  ✓ products/' + slugOf(p) + '.html  →  ' + singlePathOf(p));
 });
 
-/* CMS 刪掉產品後，殘留的舊頁面會繼續被 Google 收錄，一併清掉 */
+/* 從 content/products.json 刪掉產品後，殘留的舊頁面會繼續被 Google 收錄，一併清掉 */
 for (const name of readdirSync(OUT_DIR)) {
   if (!name.endsWith('.html') || seen.has(name.slice(0, -5))) continue;
   rmSync(join(OUT_DIR, name));

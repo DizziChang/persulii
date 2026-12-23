@@ -3,7 +3,7 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://persulii.com.tw/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://persulii.com.tw/about</loc>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://persulii.com.tw/products</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://persulii.com.tw/faq</loc>
@@ -31,11 +31,11 @@
   </url>
   <url>
     <loc>https://persulii.com.tw/products/vs-essences</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://persulii.com.tw/products/s-essence</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <video:video>
       <video:thumbnail_loc>https://persulii.com.tw/images/video-s-poster.webp</video:thumbnail_loc>
       <video:title>S-essence 外泌體多胜肽養護精華 介紹影片</video:title>
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://persulii.com.tw/products/v-essence</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <video:video>
       <video:thumbnail_loc>https://persulii.com.tw/images/video-v-poster.webp</video:thumbnail_loc>
       <video:title>V-essence 精萃蜂胜肽PLUS精華 介紹影片</video:title>

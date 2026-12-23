@@ -123,28 +123,10 @@ function productInfoHTML(products) {
     + '</div></section>';
 }
 
-/* ---- 使用心得：沿用首頁的 Google 評論輪播（同一組 id，js/main.js 載入 content/reviews.json 後填入；
-   沒有評論時整段維持隱藏，段落標題也包在裡面一起藏） ---- */
-const REVIEW_ARROW = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function reviewsHTML() {
-  return '<div id="reviews" hidden>'
-    + sectionHeadHTML('使用回饋', true)
-    + '<section class="sec tight"><div class="wrap">'
-    + '<p class="reviews-summary center" id="reviews-summary"></p>'
-    + '<div class="reviews-carousel mt24">'
-    + '<button type="button" class="rc-btn rc-prev" id="reviews-prev" aria-label="上一則">' + REVIEW_ARROW('M15 5l-7 7 7 7') + '</button>'
-    + '<div class="reviews-track" id="reviews-list" tabindex="0" aria-label="顧客評價"></div>'
-    + '<button type="button" class="rc-btn rc-next" id="reviews-next" aria-label="下一則">' + REVIEW_ARROW('M9 5l7 7-7 7') + '</button>'
-    + '</div>'
-    + '<div class="rc-dots" id="reviews-dots"></div>'
-    + '<p class="center mt32"><a class="reviews-more" id="reviews-more" href="#" target="_blank" rel="noopener">在 Google 查看全部評論</a></p>'
-    + '</div></section></div>';
-}
-
 /* ============================================================
    2026-12-03 改版：頁面文案依「沛素宅養顏 V+S 胜肽賦活精華」新版文案，
-   段落順序：商品簡介 → 產品特色摘要 → 商品介紹 → 使用方式 → 適用膚質 → 常見問答
-             → 使用回饋 → 購買方式 → 產品說明 → 賣家資訊
+   段落順序：商品簡介 → 產品特色摘要 → 商品介紹 → 使用方式 → 適用膚質
+             → 購買方式 → 產品說明（常見問答、賣家資訊 2026-12-23 起先不顯示）
    文案寫死在這裡（非 CMS 欄位）；產品說明的品名／容量／成分仍讀 content/products.json。
    ============================================================ */
 
@@ -298,11 +280,11 @@ const POSTERS = [
       { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 11.08, y: 54.92, fs: 3.651, ls: 0.042, t: '仿蛇毒胜肽' },
       { tag: 'span', cls: 'vsp-bar', a: 'l', x: 11.38, y: 58.88, w: 0.195, h: 3.446 },
       { tag: 'p', cls: 'vsp-tx', a: 'l', x: 13.04, y: 57.69, fs: 2.19, t: '舒緩肌膚緊繃' },
-      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 13.09, y: 59.6, fs: 2.19, t: '延緩並預防動態細紋' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 13.09, y: 59.6, fs: 2.19, t: '淡化細紋平滑肌膚' },
       { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 66.8, y: 58.08, fs: 3.651, ls: 0.044, t: '醣基海藻糖' },
       { tag: 'span', cls: 'vsp-bar', a: 'l', x: 66.94, y: 62.36, w: 0.195, h: 3.446 },
-      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 61.17, fs: 2.19, t: '抵禦外在環境乾燥與老化因子' },
-      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 63.1, fs: 2.19, t: '延緩初老細紋' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 61.17, fs: 2.19, t: '肌膚鎖水保護膜' },
+      { tag: 'p', cls: 'vsp-tx', a: 'l', x: 68.85, y: 63.1, fs: 2.19, t: '抵禦外在環境刺激' },
       { tag: 'h4', cls: 'vsp-hd', a: 'l', x: 14.01, y: 67.39, fs: 3.651, ls: 0.053, t: 'β-葡聚醣' },
       { tag: 'span', cls: 'vsp-bar', a: 'l', x: 14.45, y: 71.62, w: 0.195, h: 3.474 },
       { tag: 'p', cls: 'vsp-tx', a: 'l', x: 16.31, y: 70.47, fs: 2.19, t: '喚醒肌膚防禦修護力' },
@@ -384,10 +366,12 @@ function baHTML(b) {
     + '</div>';
 }
 
-/* 圖文尾端的 LINE 按鈕（疊在圖上，位置是按鈕中心點在圖上的 %）。按鈕上會定時閃過一道金屬光（main.css 的 .vsp-cta） */
+/* 圖文尾端的兩顆按鈕（疊在圖上，位置是按鈕組中心點在圖上的 %）。LINE 按鈕會定時閃過一道金屬光（main.css 的 .vsp-cta）。
+   「立即訂購」：把 V+S 組合放進購物車後直接到結帳頁（js/shop.js 的 data-buy-now） */
 const POSTER_CTA = {
   'vs-poster-target': '<div class="vsp-cta" style="--x:50%;--y:94.6%">'
-    + lineCtaHTML('P03', 'LINE 洽詢訂購', '', 'solid', 'product_target') + '</div>'
+    + lineCtaHTML('P03', 'LINE 諮詢', '', 'solid', 'product_target')
+    + '<button type="button" class="btn solid" data-buy-now="vs" aria-label="立即訂購沛素 V+S 胜肽賦活精華">立即訂購</button></div>'
 };
 
 function posterHTML(p) {
@@ -436,6 +420,7 @@ function skinHTML() {
     + '<section class="sec tight"><div class="wrap vs-skin">'
     + '<ul class="vs-skin-list body">' + ['混合肌', '乾肌', '敏弱肌', '熟齡肌'].map((t) => '<li>' + t + '</li>').join('') + '</ul>'
     + '<ul class="vs-notes mt24"><li>不含酒精、香精</li><li>不含A酸、A醇</li></ul>'
+    + '<p class="body mt24">對蜂產品過敏者建議先局部測試，1小時後確認無不良反應再使用。</p>'
     + '</div></section>';
 }
 
@@ -464,7 +449,7 @@ function purchaseHTML(products) {
 }
 
 /* ---- 段落標題：上方留白、標題下一條細分隔線 ---- */
-/* big = true：用小標題字級（常見問答、使用回饋），其餘段落為灰色小字 */
+/* big = true：用小標題字級（常見問答），其餘段落為灰色小字 */
 function sectionHeadHTML(title, big) {
   return '<div class="wrap vs-sechead"><h2 class="vs-sechead-t' + (big ? ' big' : '') + '">' + title + '</h2></div>';
 }
@@ -496,11 +481,10 @@ function detailHTML(products, next) {
     + introHTML()
     + usageHTML()
     + skinHTML()
-    + faqHTML()
-    + reviewsHTML()
+    /* 2026-12-23 先拿掉「常見問答」，要放回時取消註解：+ faqHTML() */
     + purchaseHTML(products) /* 購買方式放在產品說明之上 */
     + productInfoHTML(products)
-    + sellerSectionHTML() /* 賣家資訊：與 V、S 頁同一個版型 */
+    /* 2026-12-23 三個商品頁先拿掉「賣家資訊」（頁尾仍有），要放回時取消註解：+ sellerSectionHTML() */
     + '<section class="sec tight"><div class="wrap">'
     + '<div class="pn mt56">'
     + '<a href="/products" class="pn-i"><div class="eyebrow">← 回到產品頁</div></a>'

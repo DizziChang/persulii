@@ -3477,20 +3477,29 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
   width: .42em;
 }
 
-/* 圖文尾端的 LINE 按鈕（build-pages.mjs 的 POSTER_CTA）：疊在圖上，定時閃過一道金屬光 */
+/* 圖文尾端的「LINE 諮詢」「立即訂購」（build-pages.mjs 的 POSTER_CTA）：疊在圖上，LINE 按鈕定時閃過一道金屬光 */
 .vsp-cta {
   position: absolute;
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: max-content; /* 靠 left:50% 定位時寬度會被壓成一半，字會被切掉 */
+  gap: clamp(10px, 2cqw, 20px);
+}
+
+.vsp-cta .btn {
+  text-align: center;
+  font-size: max(2.2cqw, 14px);
+  padding: .75em 1.4em;
+  letter-spacing: .04em;
+  white-space: nowrap;
 }
 
 .vsp-cta .btn.line-cta {
   position: relative;
   overflow: hidden;
-  font-size: max(2.2cqw, 14px);
-  padding: .75em 2.2em;
-  white-space: nowrap;
   box-shadow: 0 6px 18px rgba(6, 120, 60, .22);
 }
 

@@ -328,8 +328,8 @@ const POSTERS = [
       { tag: 'h3', cls: 'vsp-bn', a: 'l', x: 22.31, y: 49.3, fs: 4.492, ls: 0.121, t: '沛素S' },
       { tag: 'p', cls: 'vsp-bp', a: 'l', x: 37.13, y: 49.4, fs: 3.235, ls: 0.117, t: '外泌體多胜肽養護精華' },
       { tag: 'p', cls: 'vsp-bs', x: 50.09, y: 56.3, fs: 3.05, ls: 0.07, t: '細緻毛孔・均勻膚色・柔嫩膚觸' },
-      { tag: 'p', cls: 'vsp-bt vsp-bt1 vsp-halt', x: 50, y: 89.68, fs: 1.9, t: '實際使用者保養紀錄，連續使用7~21天，每日早晚各一次。' },
-      { tag: 'p', cls: 'vsp-bt vsp-bt2 vsp-halt', x: 50, y: 92.92, fs: 1.9, t: '使用感受與膚況變化因個人膚質、生活習慣及使用方式而異。' }
+      { tag: 'p', cls: 'vsp-bt vsp-bt1 vsp-halt', x: 50, y: 90.0, fs: 1.6, t: '實際使用者保養紀錄，連續使用7~21天，每日早晚各一次。' },
+      { tag: 'p', cls: 'vsp-bt vsp-bt2 vsp-halt', x: 50, y: 92.75, fs: 1.6, t: '使用感受與膚況變化因個人膚質、生活習慣及使用方式而異。' }
     ]
   },
   /* @posters-generated-end */

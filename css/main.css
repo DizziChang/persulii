@@ -3552,15 +3552,15 @@ a.btn:is([href^="https://lin.ee/"], [href^="https://line.me/"], [href^="line://"
 
 @container (max-width: 600px) {
   .vs-poster-ba .vsp-bt {
-    font-size: 3.3cqw;
+    font-size: 2.9cqw;
   }
 
   .vs-poster-ba .vsp-bt1 {
-    top: 88.6%;
+    top: 89%;
   }
 
   .vs-poster-ba .vsp-bt2 {
-    top: 93.8%;
+    top: 93.5%;
   }
 }
 

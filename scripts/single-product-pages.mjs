@@ -59,8 +59,9 @@ export function purchaseOffers(products) {
 }
 
 /* 加入購物車按鈕：點擊行為與購物車在 js/shop.js */
-export function addCartHTML(offer, cls) {
-  return '<button type="button" class="btn ghost add-cart' + (cls ? ' ' + cls : '') + '" data-add-cart="' + attr(offer.sku)
+/* look：ghost 白底黑框（預設）、solid 黑底白字 */
+export function addCartHTML(offer, cls, look = 'ghost') {
+  return '<button type="button" class="btn ' + look + ' add-cart' + (cls ? ' ' + cls : '') + '" data-add-cart="' + attr(offer.sku)
     + '" data-name="' + attr(offer.name) + '" aria-label="' + attr('把' + offer.name + '加入購物車') + '">加入購物車</button>';
 }
 
@@ -75,7 +76,7 @@ export function cardBuyHTML(offer) {
 export function purchaseSectionHTML(offers, code) {
   const rows = offers.map((bundle) => '<tr><th scope="row">' + attr(bundle.name)
     + '</th><td>' + attr(bundle.contents) + '</td><td class="product-purchase-amount"><div class="product-purchase-buy"><span>NT$ '
-    + attr(bundle.price) + '／組</span>' + addCartHTML(bundle, 'sm') + '</div></td></tr>').join('');
+    + attr(bundle.price) + '／組</span>' + addCartHTML(bundle, 'sm', 'solid') + '</div></td></tr>').join('');
   return '<section class="sec tight product-purchase" id="purchase" aria-labelledby="purchase-title"><div class="wrap">'
     + '<h2 class="h3" id="purchase-title">購買方式</h2>'
     + '<p class="body mt16">可直接在官網下單，或透過<a class="text-link" href="' + attr(seller.social.line)
